@@ -1,0 +1,483 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1F9A48393AA8E6D2432FFF12 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 551DCD1AC5D7401701612072 /* AppDelegate.swift */; };
+		2FCC1FC29F9922E537051F06 /* Screens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF277DC39FF0939C3CDBDB3 /* Screens.swift */; };
+		33AE29ECB23B4934912EE7A5 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9CADFCA8264D620648F4807 /* Settings.swift */; };
+		342E83E8139E96BCBCFB2C32 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFBD22D88E28274A12DF8B2B /* main.swift */; };
+		49E83B8ED5F1C615C7964F74 /* TabletTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93CDB21007670E29152FF9D5 /* TabletTests.swift */; };
+		4A710983047386E2E4783887 /* Tablet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 800871A5413969DA6D3DC290 /* Tablet.swift */; };
+		55A13280FF10497B9AC09729 /* Tablet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 800871A5413969DA6D3DC290 /* Tablet.swift */; };
+		5F980F4F85AD05EAC26EF3AA /* PointerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAAC064433E01550A72794E9 /* PointerTests.swift */; };
+		77D81B16B84E2A5C45BC5EEF /* TabletIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5552B2E8C38D6E3238BACB52 /* TabletIcon.swift */; };
+		991E4BE57EA653FA152FC589 /* Screens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF277DC39FF0939C3CDBDB3 /* Screens.swift */; };
+		AF0627BC2BE3DAD5ED352C2F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 428C0C5803DC5DF7B9097BF0 /* Assets.xcassets */; };
+		CEF98217BD728D3DC66E3E60 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4264C4285E61FA56845DD0 /* SettingsView.swift */; };
+		D3CAD23114967874F35BE441 /* Pointer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 509FDF22444A06C86FCA2A50 /* Pointer.swift */; };
+		DCFBBBE2EB615B4CDFE544AC /* Pointer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 509FDF22444A06C86FCA2A50 /* Pointer.swift */; };
+		E4CA3EC2B706805850413579 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A3BB57C2D8F8C4BC634185 /* AboutView.swift */; };
+		FF01CB24F22A4195F08538F6 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9CADFCA8264D620648F4807 /* Settings.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		078EFAFA10EF0615C15FF637 /* test.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test.sh; sourceTree = "<group>"; };
+		0ED4A8B379C488497B4372C6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		0FF277DC39FF0939C3CDBDB3 /* Screens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screens.swift; sourceTree = "<group>"; };
+		26D4F991812B1E67E02ABBBE /* Makefile */ = {isa = PBXFileReference; path = Makefile; sourceTree = "<group>"; };
+		428C0C5803DC5DF7B9097BF0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		509FDF22444A06C86FCA2A50 /* Pointer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pointer.swift; sourceTree = "<group>"; };
+		546430BDEF461B992A598FF7 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
+		551DCD1AC5D7401701612072 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		5552B2E8C38D6E3238BACB52 /* TabletIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabletIcon.swift; sourceTree = "<group>"; };
+		65E3B0CF53666C6948E5E0B8 /* wacom-start.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "wacom-start.sh"; sourceTree = "<group>"; };
+		6A5011CAB32DE819BD6AF7F5 /* WacomDriver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WacomDriver.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6C317489B53BA226CCC88DF9 /* how-it-works.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "how-it-works.md"; sourceTree = "<group>"; };
+		79BA928C89AAD31409B54A51 /* wacom-stop.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "wacom-stop.sh"; sourceTree = "<group>"; };
+		800871A5413969DA6D3DC290 /* Tablet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tablet.swift; sourceTree = "<group>"; };
+		86BE0EFC1BD9CAA286699FC6 /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AGENTS.md; sourceTree = "<group>"; };
+		8F4264C4285E61FA56845DD0 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		93CDB21007670E29152FF9D5 /* TabletTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabletTests.swift; sourceTree = "<group>"; };
+		A3ED9584A24ED95F52549C1A /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
+		A404B7913BBCB4308D4C5CDC /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		AC29868862685992153BEE4A /* build.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = build.sh; sourceTree = "<group>"; };
+		AFBD22D88E28274A12DF8B2B /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		BAAC064433E01550A72794E9 /* PointerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointerTests.swift; sourceTree = "<group>"; };
+		CF9789A1568A5DB997F4E70D /* WacomDriverTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WacomDriverTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D9CADFCA8264D620648F4807 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		E1B27BC2F687417B5C00BEF8 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		F2A3BB57C2D8F8C4BC634185 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		397444371FEABEFF4113A79D /* generate-icon */ = {
+			isa = PBXGroup;
+			children = (
+				A404B7913BBCB4308D4C5CDC /* main.swift */,
+			);
+			path = "generate-icon";
+			sourceTree = "<group>";
+		};
+		456602C260C8B056605AD65C /* WacomDriverTests */ = {
+			isa = PBXGroup;
+			children = (
+				BAAC064433E01550A72794E9 /* PointerTests.swift */,
+				93CDB21007670E29152FF9D5 /* TabletTests.swift */,
+			);
+			path = WacomDriverTests;
+			sourceTree = "<group>";
+		};
+		7531D2F3E5A33C0BF7754D6A = {
+			isa = PBXGroup;
+			children = (
+				86BE0EFC1BD9CAA286699FC6 /* AGENTS.md */,
+				A3ED9584A24ED95F52549C1A /* LICENSE */,
+				26D4F991812B1E67E02ABBBE /* Makefile */,
+				546430BDEF461B992A598FF7 /* project.yml */,
+				E1B27BC2F687417B5C00BEF8 /* README.md */,
+				79ADAA7A377C6194A50D90A1 /* docs */,
+				8FFDC4B279B48CF09E8E7B89 /* scripts */,
+				B6DC508CD8E31A1BAB0A740F /* WacomDriver */,
+				456602C260C8B056605AD65C /* WacomDriverTests */,
+				BDEC2E42F7B9834A18B77EC0 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		79ADAA7A377C6194A50D90A1 /* docs */ = {
+			isa = PBXGroup;
+			children = (
+				6C317489B53BA226CCC88DF9 /* how-it-works.md */,
+			);
+			path = docs;
+			sourceTree = "<group>";
+		};
+		8FFDC4B279B48CF09E8E7B89 /* scripts */ = {
+			isa = PBXGroup;
+			children = (
+				AC29868862685992153BEE4A /* build.sh */,
+				078EFAFA10EF0615C15FF637 /* test.sh */,
+				65E3B0CF53666C6948E5E0B8 /* wacom-start.sh */,
+				79BA928C89AAD31409B54A51 /* wacom-stop.sh */,
+				397444371FEABEFF4113A79D /* generate-icon */,
+			);
+			path = scripts;
+			sourceTree = "<group>";
+		};
+		B6DC508CD8E31A1BAB0A740F /* WacomDriver */ = {
+			isa = PBXGroup;
+			children = (
+				F2A3BB57C2D8F8C4BC634185 /* AboutView.swift */,
+				551DCD1AC5D7401701612072 /* AppDelegate.swift */,
+				428C0C5803DC5DF7B9097BF0 /* Assets.xcassets */,
+				0ED4A8B379C488497B4372C6 /* Info.plist */,
+				AFBD22D88E28274A12DF8B2B /* main.swift */,
+				509FDF22444A06C86FCA2A50 /* Pointer.swift */,
+				0FF277DC39FF0939C3CDBDB3 /* Screens.swift */,
+				D9CADFCA8264D620648F4807 /* Settings.swift */,
+				8F4264C4285E61FA56845DD0 /* SettingsView.swift */,
+				800871A5413969DA6D3DC290 /* Tablet.swift */,
+				5552B2E8C38D6E3238BACB52 /* TabletIcon.swift */,
+			);
+			path = WacomDriver;
+			sourceTree = "<group>";
+		};
+		BDEC2E42F7B9834A18B77EC0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6A5011CAB32DE819BD6AF7F5 /* WacomDriver.app */,
+				CF9789A1568A5DB997F4E70D /* WacomDriverTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1E79357CD815707094791359 /* WacomDriver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 144F3CAE86432E0082150D65 /* Build configuration list for PBXNativeTarget "WacomDriver" */;
+			buildPhases = (
+				162EFCA41E814BC435410739 /* Sources */,
+				02FAAEB023250511F6695FFC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WacomDriver;
+			packageProductDependencies = (
+			);
+			productName = WacomDriver;
+			productReference = 6A5011CAB32DE819BD6AF7F5 /* WacomDriver.app */;
+			productType = "com.apple.product-type.application";
+		};
+		6854B021EA7531576E413616 /* WacomDriverTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D484860494C75417AB774B16 /* Build configuration list for PBXNativeTarget "WacomDriverTests" */;
+			buildPhases = (
+				58FEBBC47BE951FE26C18B0C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WacomDriverTests;
+			packageProductDependencies = (
+			);
+			productName = WacomDriverTests;
+			productReference = CF9789A1568A5DB997F4E70D /* WacomDriverTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		40513BB790E05207D481BA73 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 2B06BD73AE255EC7D6DDF4C0 /* Build configuration list for PBXProject "WacomDriver" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7531D2F3E5A33C0BF7754D6A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BDEC2E42F7B9834A18B77EC0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1E79357CD815707094791359 /* WacomDriver */,
+				6854B021EA7531576E413616 /* WacomDriverTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		02FAAEB023250511F6695FFC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AF0627BC2BE3DAD5ED352C2F /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		162EFCA41E814BC435410739 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E4CA3EC2B706805850413579 /* AboutView.swift in Sources */,
+				1F9A48393AA8E6D2432FFF12 /* AppDelegate.swift in Sources */,
+				D3CAD23114967874F35BE441 /* Pointer.swift in Sources */,
+				991E4BE57EA653FA152FC589 /* Screens.swift in Sources */,
+				FF01CB24F22A4195F08538F6 /* Settings.swift in Sources */,
+				CEF98217BD728D3DC66E3E60 /* SettingsView.swift in Sources */,
+				55A13280FF10497B9AC09729 /* Tablet.swift in Sources */,
+				77D81B16B84E2A5C45BC5EEF /* TabletIcon.swift in Sources */,
+				342E83E8139E96BCBCFB2C32 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		58FEBBC47BE951FE26C18B0C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DCFBBBE2EB615B4CDFE544AC /* Pointer.swift in Sources */,
+				5F980F4F85AD05EAC26EF3AA /* PointerTests.swift in Sources */,
+				2FCC1FC29F9922E537051F06 /* Screens.swift in Sources */,
+				33AE29ECB23B4934912EE7A5 /* Settings.swift in Sources */,
+				4A710983047386E2E4783887 /* Tablet.swift in Sources */,
+				49E83B8ED5F1C615C7964F74 /* TabletTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1FB85892DFF2E39D71E3ABB7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.3;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.carlosroberto.wacom-driver.tests";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		3050DD25682BA034A3D024AC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.3;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.carlosroberto.wacom-driver.tests";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		4066AC7247CD87BD95C2F263 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WacomDriver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.3;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.carlosroberto.wacom-driver";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		67EE17474435D3CA1AD92605 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WacomDriver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.3;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.carlosroberto.wacom-driver";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		7C5F2FEEE0E9179F8522A81B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.3;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		EFBF7FA2533C150CC1827B41 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.3;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		144F3CAE86432E0082150D65 /* Build configuration list for PBXNativeTarget "WacomDriver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4066AC7247CD87BD95C2F263 /* Debug */,
+				67EE17474435D3CA1AD92605 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		2B06BD73AE255EC7D6DDF4C0 /* Build configuration list for PBXProject "WacomDriver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EFBF7FA2533C150CC1827B41 /* Debug */,
+				7C5F2FEEE0E9179F8522A81B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D484860494C75417AB774B16 /* Build configuration list for PBXNativeTarget "WacomDriverTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1FB85892DFF2E39D71E3ABB7 /* Debug */,
+				3050DD25682BA034A3D024AC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 40513BB790E05207D481BA73 /* Project object */;
+}

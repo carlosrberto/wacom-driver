@@ -1,0 +1,40 @@
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+*.resolved.bak
+
+# Xcode (the generated project is tracked, as in Markraw)
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcworkspace/xcuserdata/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+
+# Build products
+build/
+*.o
+*.dSYM/
+*.ipa
+*.app/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local environment
+.env
+.env.*
+
+# Claude
+.claude

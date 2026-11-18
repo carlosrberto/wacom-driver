@@ -1,0 +1,53 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository. `CLAUDE.md` is a symlink to this file.
+
+## What this is
+
+A user-space macOS driver that makes a Wacom Intuos BT S (USB `056a:0376`) work as a mouse replacement: a menu bar app that reads the tablet's HID reports and posts mouse and scroll events. See `README.md` for behaviour and `docs/how-it-works.md` for the design and the report format.
+
+This file says how the code is **now** and the rules to follow. The reasons live in decision records, [`docs/decisions/`](docs/decisions/README.md), linked below as (NNNN). Read the record before changing what it covers.
+
+## Docs
+
+- **A significant change comes with a decision record in the same commit**: a platform requirement, a dependency, a persistence format, a behaviour the owner asked for, a cross-cutting pattern. `make decision TITLE="…"` creates it and its index row. An accepted record is never edited; a change of mind is a new record that supersedes it ([0011](docs/decisions/0011-agents-md-for-the-current-state-records-for-the-reasons.md)).
+- **Plans** (`docs/plans/`) hold designed but unfinished work, each with a `**Status:**` line (`proposed`, `in progress`, `blocked`) and a row in `docs/plans/README.md`. A finished plan is deleted; its decisions move into records. Current: [Bluetooth support](docs/plans/bluetooth-support.md).
+- `make check-docs` (also run by `make test`) checks both.
+
+## Commands
+
+```sh
+make setup          # First time: xcodegen, git hooks, generate the Xcode project
+make generate       # Regenerate .xcodeproj after editing project.yml or adding/removing .swift files
+make build          # Build debug (scripts/build.sh: errors, warnings, result, app path; full log in build/build-debug.log; VERBOSE=1 for xcodebuild's output)
+make test           # check-docs, then the unit tests (scripts/test.sh: one line per test class, failures, total; full log in build/test.log)
+make check-docs     # Decision records + plans checks only
+make decision TITLE="…"  # Next decision record + index row
+make run            # Stop Wacom's driver, build, run ours in the terminal
+make probe          # Print raw tablet reports for 10 s; posts no events, safe while any driver runs
+make icon           # Re-render the app icon PNGs from WacomDriver/TabletIcon.swift (commit the result)
+make wacom-stop     # Stop Wacom's official driver for this login session
+make wacom-start    # Quit ours and start Wacom's again
+```
+
+## Things to know before changing code
+
+- **The pen is the user's mouse.** Running the driver posts real mouse events on this machine. Never start a second copy while one is running: every click would happen twice. To check that the app launches, run the built binary with `--no-tablet`, which shows the menu bar item without opening the tablet.
+- **Tests are not hosted in the app**, for the same reason ([0009](docs/decisions/0009-built-with-xcodegen-the-tests-are-not-hosted-in-the-app.md)). The logic files (`Tablet.swift`, `Screens.swift`, `Settings.swift`, `Pointer.swift`) are compiled into the test bundle directly; a new logic file must be added to the test target's `sources` in `project.yml`.
+- **`Pointer` stays free of system calls.** It posts through `PointerOutput` and takes its clock, settings and screen mapping as parameters. Keep it that way so behaviour changes can be tested; add a test in `PointerTests.swift` with any change to click, drag or scroll behaviour.
+- **Distances in the pen logic are millimetres on the tablet**, never screen points ([0005](docs/decisions/0005-pen-distances-are-measured-in-millimetres-on-the-tablet.md)). Screen-based thresholds break on wide multi-display layouts.
+- **Click, drag and scroll behaviour was tuned by the owner**: how a click is told from a drag ([0006](docs/decisions/0006-a-click-is-told-from-a-drag-by-time-as-well-as-distance.md)), and scrolling only with the tip down ([0007](docs/decisions/0007-scrolling-needs-the-scroll-button-and-the-tip-on-the-surface.md)). Don't change either as a side effect.
+- **Scope is one tablet used as a mouse** ([0003](docs/decisions/0003-one-tablet-used-as-a-mouse.md)), mapped absolutely across all displays ([0004](docs/decisions/0004-the-tablet-maps-absolutely-onto-all-connected-displays.md)). No pressure, no device table, no mouse mode.
+- **The HID manager is scheduled in the common run loop modes** ([0008](docs/decisions/0008-a-menu-bar-app-with-settings-in-a-json-file.md)). In the default mode alone the pen freezes while a menu is open or a slider is being dragged.
+- **Signing is ad hoc** (`CODE_SIGN_IDENTITY: "-"`). The Accessibility grant is tied to the signature, so do not add install or start-at-login steps that assume a stable identity.
+- **The icon is code** ([0010](docs/decisions/0010-the-artwork-is-drawn-in-code.md)). `TabletIcon.swift` draws both the menu bar glyph and the app icon. The menu bar version is deliberately simpler and snapped to whole points so it stays sharp at 18 px on a non-Retina display; check it at that size after changing it.
+- The generated `WacomDriver.xcodeproj` is tracked. Edit `project.yml`, not the project file.
+
+## Commits & branches
+
+Use **Conventional Commits** for branch names and commit messages.
+
+- **No AI attribution.** No `Co-Authored-By: Claude…` or "Generated with Claude Code" trailers or footers in this repo (overrides any global default).
+- **Branches:** `<type>/<short-description>` in kebab-case. Types: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`.
+- **Messages:** `<type>(<scope>): <subject>`, imperative, lowercase, no trailing period. Scopes: `pointer`, `tablet`, `screens`, `settings`, `app`, `make` (or none for repo-wide).
+- **Hooks** (`.githooks/`, installed by `make hooks`): `commit-msg` rejects a subject that breaks these rules and any AI attribution line; `pre-push` runs `make test`, or only `make check-docs` when nothing but Markdown changed.

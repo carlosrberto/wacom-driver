@@ -1,0 +1,75 @@
+#!/bin/bash
+#
+# Pre-push hook: runs the unit tests for what's being pushed, and blocks the
+# push if they fail.
+#
+#   - Nothing new to push (a branch deletion, a tag on a commit the remote
+#     already has): no checks.
+#   - Only Markdown changed: make check-docs.
+#   - Anything else: make test (the docs checks, then the unit tests).
+#
+# The tests run on the working tree, so the commits being pushed must be
+# HEAD, with no uncommitted changes to tracked files; otherwise the hook
+# stops and says why.
+#
+# Installed by `make hooks` (also run by `make setup`), which points
+# core.hooksPath at the tracked .githooks/ directory.
+#
+# Bypass in a pinch with:  git push --no-verify
+
+set -uo pipefail
+
+remote="$1"
+# The remote-tracking refs to compare against: the remote's, or every
+# remote's when pushing to a URL (then more may count as new; still safe).
+if git remote | grep -qxF -- "$remote"; then remotes=(--remotes="$remote"); else remotes=(--remotes); fi
+zero=$(git hash-object --stdin </dev/null | tr '0-9a-f' '0')
+head=$(git rev-parse HEAD)
+
+fail() {
+    echo "✗ $*" >&2
+    echo "  Push aborted. Bypass intentionally with: git push --no-verify" >&2
+    exit 1
+}
+
+changed=""
+while read -r local_ref local_sha _remote_ref remote_sha; do
+    [ "$local_sha" = "$zero" ] && continue                        # a deletion
+    commit=$(git rev-parse --verify --quiet "$local_sha^{commit}") || continue
+    # The commits the remote doesn't have yet.
+    if [ "$remote_sha" != "$zero" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+        range=("$remote_sha..$commit")
+    else
+        range=("$commit" --not "${remotes[@]}")
+    fi
+    [ -n "$(git rev-list -n 1 "${range[@]}")" ] || continue      # nothing new
+    if [ "$commit" != "$head" ]; then
+        fail "Pushing ${local_ref#refs/*/} ($(git rev-parse --short "$commit")), but HEAD is $(git rev-parse --short HEAD): the tests run on the working tree, so they wouldn't test what you push. Check it out first."
+    fi
+    # quotePath=false: a non-ASCII path comes out as is, not "caf\303\251.png".
+    changed+=$(git -c core.quotePath=false log --format= --name-only "${range[@]}")$'\n'
+done
+
+[ -n "${changed//$'\n'/}" ] || exit 0
+
+code=0
+while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    case "$f" in
+        *.md) ;;
+        *) code=1 ;;
+    esac
+done <<< "$changed"
+
+if ! git diff --quiet HEAD --; then
+    fail "You have uncommitted changes: the checks run on the working tree, so they wouldn't test what you push. Commit or stash them first."
+fi
+
+if [ "$code" = 1 ]; then
+    echo "▶ Running the tests before push (make test)…"
+    make test || fail "Tests failed."
+else
+    echo "▶ Only docs changed: running the docs checks (make check-docs)…"
+    make check-docs || fail "The docs checks failed."
+fi
+echo "✓ Checks passed — pushing."

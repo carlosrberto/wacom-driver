@@ -1,0 +1,241 @@
+import CoreGraphics
+import XCTest
+
+/// Builds a pen report the way the tablet sends it, from a position in millimetres.
+func penReport(
+    _ xMM: Double, _ yMM: Double,
+    tip: Bool = false, lower: Bool = false, upper: Bool = false, inRange: Bool = true
+) -> PenReport {
+    let x = Int((xMM * Tablet.unitsPerMM).rounded())
+    let y = Int((yMM * Tablet.unitsPerMM).rounded())
+    var flags: UInt8 = 0
+    if tip { flags |= 0x01 }
+    if lower { flags |= 0x02 }
+    if upper { flags |= 0x04 }
+    if inRange { flags |= 0x20 }
+    let bytes: [UInt8] = [
+        Tablet.penReportID, flags,
+        UInt8(x & 0xFF), UInt8((x >> 8) & 0xFF), UInt8((x >> 16) & 0xFF),
+        UInt8(y & 0xFF), UInt8((y >> 8) & 0xFF), UInt8((y >> 16) & 0xFF),
+        0, 0,
+    ]
+    return bytes.withUnsafeBufferPointer { PenReport($0)! }
+}
+
+enum Recorded: Equatable {
+    case mouse(CGEventType, CGPoint, CGMouseButton, clicks: Int64)
+    case scroll(dx: Int32, dy: Int32)
+}
+
+final class Recorder: PointerOutput {
+    var events: [Recorded] = []
+
+    func mouse(_ type: CGEventType, at point: CGPoint, button: CGMouseButton, clickCount: Int64, delta: CGPoint) {
+        events.append(.mouse(type, point, button, clicks: clickCount))
+    }
+
+    func scroll(dx: Int32, dy: Int32) {
+        events.append(.scroll(dx: dx, dy: dy))
+    }
+
+    var mouseTypes: [CGEventType] {
+        events.compactMap { if case let .mouse(type, _, _, _) = $0 { return type } else { return nil } }
+    }
+}
+
+final class PointerTests: XCTestCase {
+    private var recorder: Recorder!
+    private var settings: Settings!
+    private var clock = 0.0
+    private var pointer: Pointer!
+
+    override func setUp() {
+        recorder = Recorder()
+        settings = Settings()
+        clock = 100
+        // One millimetre on the tablet is 10 points on screen.
+        pointer = Pointer(
+            output: recorder,
+            settings: { [unowned self] in self.settings },
+            screenPoint: { x, y in CGPoint(x: x / 10, y: y / 10) },
+            now: { [unowned self] in self.clock },
+            doubleClickInterval: { 0.5 })
+    }
+
+    private func pen(
+        _ x: Double, _ y: Double,
+        tip: Bool = false, lower: Bool = false, upper: Bool = false, inRange: Bool = true
+    ) {
+        pointer.handle(penReport(x, y, tip: tip, lower: lower, upper: upper, inRange: inRange))
+    }
+
+    private func at(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * 10, y: y * 10) }
+
+    // MARK: Moving
+
+    func testHoveringMovesTheCursor() {
+        pen(10, 10)
+        pen(20, 15)
+        XCTAssertEqual(recorder.events, [
+            .mouse(.mouseMoved, at(10, 10), .left, clicks: 1),
+            .mouse(.mouseMoved, at(20, 15), .left, clicks: 1),
+        ])
+    }
+
+    func testAStillPenPostsNothingNew() {
+        pen(10, 10)
+        pen(10, 10)
+        XCTAssertEqual(recorder.events.count, 1)
+    }
+
+    // MARK: Clicking and dragging
+
+    func testQuickTapThatSlidesIsACleanClick() {
+        pen(10, 10)
+        pen(10, 10, tip: true)
+        clock += 0.05
+        pen(11, 10, tip: true)   // 1 mm: inside the quick-tap tolerance
+        pen(11, 10)
+        XCTAssertEqual(recorder.events, [
+            .mouse(.mouseMoved, at(10, 10), .left, clicks: 1),
+            .mouse(.leftMouseDown, at(10, 10), .left, clicks: 1),
+            .mouse(.leftMouseUp, at(10, 10), .left, clicks: 1),
+        ])
+    }
+
+    func testFastLongStrokeDragsImmediately() {
+        pen(10, 10, tip: true)
+        clock += 0.01
+        pen(12, 10, tip: true)   // 2 mm: beyond the quick-tap tolerance
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseDragged, at(12, 10), .left, clicks: 1))
+    }
+
+    func testHeldPressDragsOnSmallMovement() {
+        pen(10, 10, tip: true)
+        clock += 0.3             // past the quick-tap time
+        pen(11, 10, tip: true)   // 1 mm: beyond the drag threshold
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseDragged, at(11, 10), .left, clicks: 1))
+    }
+
+    func testHeldPressIgnoresJitterBelowTheDragThreshold() {
+        pen(10, 10, tip: true)
+        clock += 0.3
+        pen(10.5, 10, tip: true)
+        XCTAssertFalse(recorder.mouseTypes.contains(.leftMouseDragged))
+    }
+
+    func testOnceDraggingTheCursorFollowsThePenExactly() {
+        pen(10, 10, tip: true)
+        clock += 0.3
+        pen(12, 10, tip: true)
+        pen(12.1, 10, tip: true)
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseDragged, at(12.1, 10), .left, clicks: 1))
+    }
+
+    func testDoubleClickLandsOnTheFirstClick() {
+        pen(10, 10, tip: true)
+        pen(10, 10)
+        clock += 0.2
+        pen(11, 10.5, tip: true)
+        pen(11, 10.5)
+        XCTAssertEqual(Array(recorder.events.suffix(2)), [
+            .mouse(.leftMouseDown, at(10, 10), .left, clicks: 2),
+            .mouse(.leftMouseUp, at(10, 10), .left, clicks: 2),
+        ])
+    }
+
+    func testSlowSecondClickIsASingleClick() {
+        pen(10, 10, tip: true)
+        pen(10, 10)
+        clock += 1
+        pen(10, 10, tip: true)
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseDown, at(10, 10), .left, clicks: 1))
+    }
+
+    func testDistantSecondClickIsASingleClick() {
+        pen(10, 10, tip: true)
+        pen(10, 10)
+        clock += 0.2
+        pen(20, 10)
+        pen(20, 10, tip: true)
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseDown, at(20, 10), .left, clicks: 1))
+    }
+
+    func testLeavingRangeReleasesAHeldButton() {
+        pen(10, 10, tip: true)
+        pen(10, 10, tip: true, inRange: false)
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseUp, at(10, 10), .left, clicks: 1))
+    }
+
+    // MARK: Pen buttons
+
+    func testUpperButtonRightClicksByDefault() {
+        pen(10, 10)
+        pen(10, 10, upper: true)
+        pen(10, 10)
+        XCTAssertEqual(Array(recorder.events.suffix(2)), [
+            .mouse(.rightMouseDown, at(10, 10), .right, clicks: 1),
+            .mouse(.rightMouseUp, at(10, 10), .right, clicks: 1),
+        ])
+    }
+
+    func testButtonsFollowTheSettings() {
+        settings.lowerButton = .middleClick
+        settings.upperButton = .none
+        pen(10, 10)
+        pen(10, 10, lower: true)
+        pen(10, 10, lower: true, upper: true)
+        XCTAssertEqual(recorder.events.last, .mouse(.otherMouseDown, at(10, 10), .center, clicks: 1))
+        XCTAssertFalse(recorder.mouseTypes.contains(.rightMouseDown))
+    }
+
+    // MARK: Scrolling
+
+    func testScrollButtonWithTipDownScrollsWithoutMovingOrClicking() {
+        pen(10, 10, lower: true)
+        pen(10, 10, tip: true, lower: true)
+        pen(11, 12, tip: true, lower: true)
+        XCTAssertEqual(recorder.events, [.scroll(dx: 45, dy: 90)])
+    }
+
+    func testScrollSpeedFollowsTheSettings() {
+        settings.scrollSpeed = 10
+        pen(10, 10, tip: true, lower: true)
+        pen(10, 13, tip: true, lower: true)
+        XCTAssertEqual(recorder.events, [.scroll(dx: 0, dy: 30)])
+    }
+
+    func testHoveringWithTheScrollButtonDoesNothing() {
+        pen(10, 10, lower: true)
+        pen(30, 30, lower: true)
+        XCTAssertEqual(recorder.events, [])
+    }
+
+    func testLiftingTheTipPausesScrolling() {
+        pen(10, 10, tip: true, lower: true)
+        pen(10, 12, tip: true, lower: true)
+        pen(10, 12, lower: true)             // lift
+        pen(10, 30, lower: true)             // reposition in the air
+        pen(10, 30, tip: true, lower: true)  // touch again: a new starting point
+        pen(10, 31, tip: true, lower: true)
+        XCTAssertEqual(recorder.events, [.scroll(dx: 0, dy: 90), .scroll(dx: 0, dy: 45)])
+    }
+
+    func testReleasingTheScrollButtonWithTheTipDownDoesNotClick() {
+        pen(10, 10, tip: true, lower: true)
+        pen(10, 12, tip: true, lower: true)
+        pen(10, 12, tip: true)
+        pen(10, 14, tip: true)
+        XCTAssertFalse(recorder.mouseTypes.contains(.leftMouseDown))
+
+        pen(10, 14)              // lift, then a real tap works again
+        pen(10, 14, tip: true)
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseDown, at(10, 14), .left, clicks: 1))
+    }
+
+    func testPressingTheScrollButtonMidDragReleasesTheDrag() {
+        pen(10, 10, tip: true)
+        pen(10, 10, tip: true, lower: true)
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseUp, at(10, 10), .left, clicks: 1))
+    }
+}

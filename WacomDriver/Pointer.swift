@@ -1,0 +1,189 @@
+import AppKit
+import CoreGraphics
+
+/// Where the pointer's mouse and scroll events go; the system in the app, a
+/// recorder in tests.
+protocol PointerOutput: AnyObject {
+    func mouse(_ type: CGEventType, at point: CGPoint, button: CGMouseButton, clickCount: Int64, delta: CGPoint)
+    func scroll(dx: Int32, dy: Int32)
+}
+
+/// Posts events to the system, as if they came from a hardware mouse.
+final class SystemPointerOutput: PointerOutput {
+    private let source = CGEventSource(stateID: .hidSystemState)
+
+    func mouse(_ type: CGEventType, at point: CGPoint, button: CGMouseButton, clickCount: Int64, delta: CGPoint) {
+        guard let event = CGEvent(
+            mouseEventSource: source, mouseType: type,
+            mouseCursorPosition: point, mouseButton: button) else { return }
+        event.setIntegerValueField(.mouseEventClickState, value: clickCount)
+        event.setIntegerValueField(.mouseEventDeltaX, value: Int64(delta.x))
+        event.setIntegerValueField(.mouseEventDeltaY, value: Int64(delta.y))
+        event.post(tap: .cghidEventTap)
+    }
+
+    func scroll(dx: Int32, dy: Int32) {
+        // Positive wheel values move the content down and to the right.
+        CGEvent(
+            scrollWheelEvent2Source: source, units: .pixel, wheelCount: 2,
+            wheel1: dy, wheel2: dx, wheel3: 0)?
+            .post(tap: .cghidEventTap)
+    }
+}
+
+/// Turns pen reports into mouse and scroll events.
+final class Pointer {
+    private struct Button {
+        let down: CGEventType, up: CGEventType, drag: CGEventType, id: CGMouseButton
+    }
+    // Index 0 is always the pen tip; 1 and 2 are whichever pen buttons are assigned to them.
+    private let buttons = [
+        Button(down: .leftMouseDown, up: .leftMouseUp, drag: .leftMouseDragged, id: .left),
+        Button(down: .rightMouseDown, up: .rightMouseUp, drag: .rightMouseDragged, id: .right),
+        Button(down: .otherMouseDown, up: .otherMouseUp, drag: .otherMouseDragged, id: .center),
+    ]
+    private let output: PointerOutput
+    private let currentSettings: () -> Settings
+    private let screenPoint: (Double, Double) -> CGPoint
+    private let now: () -> TimeInterval
+    private let doubleClickInterval: () -> TimeInterval
+    private var pressed = [false, false, false]
+    private var last = CGPoint.zero
+
+    /// Pen position on the tablet, in millimetres, at the previous scroll report.
+    private var scrollFrom: CGPoint?
+    private var tipUsedForScroll = false
+    private var scrollRemainder = CGPoint.zero
+
+    private var pressPoint = CGPoint.zero
+    /// Where the current press landed on the tablet, in millimetres.
+    private var pressPen = CGPoint.zero
+    private var holdingAtPress = false
+    private var clickCount: Int64 = 1
+    private var lastPressTime = 0.0
+
+    init(
+        output: PointerOutput = SystemPointerOutput(),
+        settings: @escaping () -> Settings = { SettingsStore.shared.settings },
+        screenPoint: @escaping (Double, Double) -> CGPoint = { Screens.point(x: $0, y: $1) },
+        now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+        doubleClickInterval: @escaping () -> TimeInterval = { NSEvent.doubleClickInterval }
+    ) {
+        self.output = output
+        self.currentSettings = settings
+        self.screenPoint = screenPoint
+        self.now = now
+        self.doubleClickInterval = doubleClickInterval
+    }
+
+    func handle(_ report: PenReport) {
+        guard report.inRange else {
+            scrollFrom = nil
+            return releaseAll()
+        }
+
+        let settings = currentSettings()
+        func held(_ action: PenButtonAction) -> Bool {
+            (report.upperButton && settings.upperButton == action)
+                || (report.lowerButton && settings.lowerButton == action)
+        }
+
+        var p = screenPoint(report.x, report.y)
+        // Physical pen position in millimetres; distances measured here do not
+        // depend on the display layout.
+        let pen = CGPoint(x: report.x / Tablet.unitsPerMM, y: report.y / Tablet.unitsPerMM)
+        if held(.scroll) {
+            // Hold the scroll button and drag the pen on the surface to pan: the
+            // content follows the pen and the cursor stays where it was. Lifting
+            // the tip pauses scrolling so the pen can be repositioned.
+            releaseAll()
+            guard report.tip else {
+                scrollFrom = nil
+                return
+            }
+            tipUsedForScroll = true
+            if let from = scrollFrom {
+                scroll(dx: (pen.x - from.x) * settings.scrollSpeed, dy: (pen.y - from.y) * settings.scrollSpeed)
+            } else {
+                scrollRemainder = .zero
+            }
+            scrollFrom = pen
+            return
+        }
+        scrollFrom = nil
+        // If the button is released mid-scroll, don't turn the touching tip into a click.
+        if !report.tip { tipUsedForScroll = false }
+        let tip = report.tip && !tipUsedForScroll
+
+        if pressed[0] && holdingAtPress {
+            // A tap is over quickly, so a press is given more room to slide while
+            // it could still be one; a longer press only gets the small tolerance.
+            let couldBeTap = now() - lastPressTime < settings.tapTime
+            let tolerance = couldBeTap ? max(settings.tapSlop, settings.clickSlop) : settings.clickSlop
+            if hypot(pen.x - pressPen.x, pen.y - pressPen.y) < tolerance {
+                p = pressPoint
+            } else {
+                holdingAtPress = false
+            }
+        }
+
+        let wanted = [tip, held(.rightClick), held(.middleClick)]
+        var changed = false
+        for i in buttons.indices where wanted[i] != pressed[i] {
+            changed = true
+            if i == 0 && wanted[i] {
+                p = registerPress(at: p, pen: pen, doubleClickSlop: settings.doubleClickSlop)
+            }
+            pressed[i] = wanted[i]
+            post(wanted[i] ? buttons[i].down : buttons[i].up, at: p, button: buttons[i])
+        }
+
+        if !changed && p != last {
+            if let held = pressed.firstIndex(of: true) {
+                post(buttons[held].drag, at: p, button: buttons[held])
+            } else {
+                post(.mouseMoved, at: p, button: buttons[0])
+            }
+        }
+    }
+
+    /// Releases anything still held, e.g. when the pen leaves range or the tablet is unplugged.
+    func releaseAll() {
+        for i in buttons.indices where pressed[i] {
+            pressed[i] = false
+            post(buttons[i].up, at: last, button: buttons[i])
+        }
+    }
+
+    private func scroll(dx: CGFloat, dy: CGFloat) {
+        scrollRemainder.x += dx
+        scrollRemainder.y += dy
+        let wholeX = scrollRemainder.x.rounded(.towardZero)
+        let wholeY = scrollRemainder.y.rounded(.towardZero)
+        guard wholeX != 0 || wholeY != 0 else { return }
+        scrollRemainder.x -= wholeX
+        scrollRemainder.y -= wholeY
+        output.scroll(dx: Int32(wholeX), dy: Int32(wholeY))
+    }
+
+    private func registerPress(at p: CGPoint, pen: CGPoint, doubleClickSlop: Double) -> CGPoint {
+        let now = now()
+        let near = hypot(pen.x - pressPen.x, pen.y - pressPen.y) < doubleClickSlop
+        pressPen = pen
+        let isRepeat = near && now - lastPressTime < doubleClickInterval()
+        clickCount = isRepeat ? clickCount + 1 : 1
+        lastPressTime = now
+        // Land repeat clicks on the first click's spot so double-clicks register.
+        if !isRepeat { pressPoint = p }
+        holdingAtPress = true
+        return pressPoint
+    }
+
+    private func post(_ type: CGEventType, at p: CGPoint, button: Button) {
+        output.mouse(
+            type, at: p, button: button.id,
+            clickCount: button.id == .left ? clickCount : 1,
+            delta: CGPoint(x: p.x - last.x, y: p.y - last.y))
+        last = p
+    }
+}

@@ -1,0 +1,100 @@
+# How it works
+
+The driver is an ordinary app, not a kernel extension or a system extension. It does three things:
+
+1. reads the tablet's reports over USB HID;
+2. works out what the pen is doing (moving, clicking, dragging, scrolling);
+3. posts the matching mouse and scroll events to macOS.
+
+```
+tablet ──HID reports──▶ PenReport ──▶ Pointer ──mouse / scroll events──▶ macOS
+                                        ▲
+                             Settings, Screens (display layout)
+```
+
+## Source layout
+
+| File | Role |
+|---|---|
+| `main.swift` | Entry point. Finds the tablet through IOKit's HID manager and feeds each report to the pointer. |
+| `Tablet.swift` | Everything specific to this tablet: USB IDs, coordinate range, and `PenReport`, which decodes one report. |
+| `Screens.swift` | Maps a tablet position onto the connected displays. |
+| `Pointer.swift` | The pen logic: turns a stream of pen reports into clicks, drags and scrolling. |
+| `Settings.swift` | The settings and the store that saves them. |
+| `AppDelegate.swift`, `SettingsView.swift` | The menu bar item, the settings window and the About window (`AboutView.swift`). |
+| `TabletIcon.swift` | The artwork, drawn in code: the menu bar glyph, and the app icon that `make icon` renders into the asset catalog. |
+
+`Pointer` does not post events itself. It calls a `PointerOutput`, which is the system in the app and a recorder in the tests, and it takes its clock, settings and screen mapping as parameters. That is what lets the unit tests replay pen movements and assert on the exact events that come out.
+
+## Talking to the tablet
+
+The tablet is a USB HID device, matched by vendor ID `0x056a` and product ID `0x0376`. All of its reports are on a vendor-defined usage page (`0xff0d`), so macOS does not treat it as a pointing device by itself: with no driver running, the pen does nothing. That also means the driver does not need to seize the device to stop macOS reacting to it.
+
+When the tablet is attached, the driver writes feature report 2 with the value 2, which asks for full pen reports. Wacom's driver and the Linux kernel driver do the same.
+
+The driver uses IOKit's `IOHIDManager` with matching and removal callbacks, so plugging the tablet in or out is noticed immediately, with no polling.
+
+### The pen report
+
+The report layout comes from the tablet's own HID report descriptor (`ioreg -r -c IOHIDDevice -l` shows it). The pen report has ID `0x10`:
+
+| Byte | Content |
+|---|---|
+| 0 | Report ID, `0x10` |
+| 1 | Flags: bit 0 tip touching, bit 1 lower pen button, bit 2 upper pen button, bit 5 pen in range |
+| 2–4 | X, 24 bits little-endian, 0–15200 |
+| 5–7 | Y, 24 bits little-endian, 0–9500 |
+| 8–9 | Pressure, 16 bits little-endian, 0–4095 (unused) |
+
+The coordinates are in hundredths of a millimetre, which matches the 152 × 95 mm active area. A real report with the tip pressed near the middle of the tablet:
+
+```
+10 61 cf 1f 00 46 11 00 19 00
+   │  └──x───┘ └──y───┘ └pr─┘
+   └ flags: in range + tip
+```
+
+The four buttons on the tablet arrive in a separate report (ID `0x11`), one bit each. The driver ignores it.
+
+### Android mode
+
+Holding the two outer tablet buttons for a few seconds switches the tablet to Android mode. It then re-enumerates with vendor ID `0x2d1f` and presents itself as a generic HID pen, which macOS handles by itself on a single display with a reduced active area. Neither this driver nor Wacom's matches that ID. The same hold switches it back.
+
+## Mapping to the displays
+
+The full tablet surface is stretched over the bounding box of all active displays, in the global coordinate space macOS uses for mouse events. The display list is re-read at most twice a second while the pen is in use, so display changes need no notification handling.
+
+When displays differ in size, the bounding box has areas that belong to no display. A position that lands there is snapped to the nearest point on a display.
+
+## Clicks, drags and scrolling
+
+All distances in the pen logic are measured on the tablet, in millimetres, not on screen. On a wide multi-display setup a single screen point can be a tenth of a millimetre of pen travel, far less than a pen tip slides when it is pressed down, so screen-based thresholds do not work.
+
+### Telling a click from a drag
+
+A click and a drag begin identically: the tip touches the surface. The driver separates them by delaying the decision.
+
+- When the tip touches, the left button goes down and the cursor is held at that point.
+- For the first *quick-tap time* (0.15 s), the pen may slide up to the *quick-tap tolerance* (1.5 mm) and the cursor stays held. If the tip lifts in that time, the result is a clean click at the point of first contact.
+- After that time, only the *drag threshold* (0.75 mm) applies.
+- Once the pen has moved past the tolerance in force, the hold is released and the cursor follows the pen: a drag.
+
+So a quick tap is forgiving, a fast long stroke starts dragging at once, and a deliberate press-and-hold drags on a small movement.
+
+A second tap that lands within the *double-click distance* and the system's double-click time is posted at the first tap's position with a click count of two, so double-clicks register even when the two taps are a millimetre apart.
+
+### Scrolling
+
+While a pen button assigned to scrolling is held and the tip is on the surface, pen movement becomes pixel-precise scroll events and the cursor stays where it was. Lifting the tip pauses scrolling, so the pen can be repositioned like lifting a mouse. Touching the tip down for a scroll never clicks, including when the button is released before the tip.
+
+## Permissions
+
+Posting mouse events requires the **Accessibility** permission, and reading a HID device can require **Input Monitoring**. macOS ties both to the code signature of the app that asks. Started from a terminal, as `make run` does, the driver runs under the terminal's permission.
+
+An installed copy that starts at login needs its own grant, and therefore a stable signing identity: with ad hoc signing the grant is lost on every rebuild. That is why start-at-login is not set up yet.
+
+The app is not sandboxed. A sandboxed app cannot post events to other apps.
+
+## Why not a system extension?
+
+A DriverKit extension could present the tablet to macOS as a real pointing device, with no Accessibility permission. It also needs entitlements that Apple grants on request, a paid developer account and notarization. For a mouse replacement on one machine, a user-space app does the same job with far less machinery.
