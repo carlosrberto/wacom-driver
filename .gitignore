@@ -38,3 +38,10 @@ build/
 
 # Claude
 .claude
+
+# Distributable release artifacts (make dist / make dmg / make release)
+WacomDriver*.zip
+WacomDriver*.dmg
+
+# Machine-specific make settings (see Makefile.local.example)
+Makefile.local

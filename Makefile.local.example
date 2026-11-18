@@ -1,0 +1,6 @@
+# Copy to Makefile.local (gitignored) for settings that belong to one machine.
+# The Makefile includes it if it exists.
+
+# make release / make undo-release run $(GH). The default is plain gh, with
+# its active account. To release from another account, use its token:
+# GH = GH_TOKEN=$$(gh auth token --user <account>) gh

@@ -5,7 +5,7 @@
 # Run `make help` (or just `make`) to see all available commands.
 #
 # GETTING STARTED (first time):
-#   make setup          Install xcodegen, the git hooks, and generate the project
+#   make setup          Install xcodegen and create-dmg, the git hooks, and generate the project
 #
 # DAILY DEVELOPMENT:
 #   make run            Stop Wacom's driver, build, and run ours in the terminal
@@ -28,7 +28,22 @@
 #
 # VERSIONING:
 #   make version        Show current version and build number
-#   make bump-patch     0.1.0 → 0.1.1 (build +1); also bump-minor, bump-major
+#   make bump-patch     Bug fix release:      0.1.0 → 0.1.1 (build +1)
+#   make bump-minor     New feature release:  0.1.0 → 0.2.0 (build +1)
+#   make bump-major     Breaking change:      0.1.0 → 1.0.0 (build +1)
+#                       Each bump updates project.yml and regenerates the
+#                       Xcode project; make prepare writes CHANGELOG.md.
+#
+# RELEASING (run in order):
+#   make bump-patch     1. Bump version (pick patch/minor/major)
+#   make prepare        2. Update CHANGELOG, build release zip + dmg, commit
+#   make release        3. Tag, push, and create GitHub Release
+#
+#   make undo-release   Undo the last release (GitHub release, tag, zip, commit)
+#
+# DISTRIBUTING (without GitHub Release):
+#   make dist           Build release + create WacomDriver-<version>.zip for sharing
+#   make dmg            Build release + create a drag-to-Applications WacomDriver-<version>.dmg
 #
 # ============================================================================
 
@@ -54,6 +69,16 @@ BD="$(call build_setting,Debug,BUILD_DIR)"; DD=$${BD%/Build/Products}; \
 [ "$$(plutil -extract WorkspacePath raw "$$DD/info.plist" 2>/dev/null)" = "$(CURDIR)/$(PROJECT)" ] || DD=
 endef
 
+# Machine-specific settings, gitignored: e.g. GH for an account other than
+# gh's active one. See Makefile.local.example.
+-include Makefile.local
+
+# GitHub CLI invocation used by `make release` / `make undo-release`. Make's
+# shell doesn't load shell functions or aliases, so to release from another gh
+# account set it in Makefile.local, e.g.
+#   GH = GH_TOKEN=$$(gh auth token --user <account>) gh
+GH ?= gh
+
 # --- Build ---
 
 generate: ## Generate the Xcode project from project.yml
@@ -65,8 +90,8 @@ generate: ## Generate the Xcode project from project.yml
 build: ## Build debug version (short report; VERBOSE=1 for xcodebuild's output)
 	@scripts/build.sh Debug
 
-build-release: ## Build release version (short report; VERBOSE=1 for xcodebuild's output)
-	@scripts/build.sh Release
+build-release: ## Build universal release (ARM + Intel; short report, VERBOSE=1 for xcodebuild's output)
+	@scripts/build.sh Release ARCHS="arm64 x86_64"
 
 clean: ## Quit a running build and delete this checkout's DerivedData
 	@pkill -x $(APP_NAME) 2>/dev/null || true
@@ -117,6 +142,92 @@ wacom-start: ## Start Wacom's official driver again (quits ours first)
 	@pkill -x $(APP_NAME) 2>/dev/null || true
 	@scripts/wacom-start.sh
 
+# --- Distribution ---
+
+dist: build-release ## Build release and create a version-stamped distributable zip
+	@$(MAKE) --no-print-directory package-zip
+
+dmg-background: ## Regenerate the DMG background image (scripts/dmg-background.png)
+	swift scripts/generate-dmg-background.swift
+
+dmg: build-release ## Build release and create a styled drag-to-Applications DMG
+	@$(MAKE) --no-print-directory package-dmg
+
+# Packaging only, from the Release build already there: dist and dmg build
+# first; prepare builds once, then runs both.
+package-zip:
+	@$(call find_app,Release); \
+	rm -f $(APP_NAME)-$(CUR_VERSION).zip && \
+	cd "$$(dirname "$$APP")" && zip -qr "$(CURDIR)/$(APP_NAME)-$(CUR_VERSION).zip" "$(APP_NAME).app" && \
+	echo "Created $(APP_NAME)-$(CUR_VERSION).zip"
+
+package-dmg:
+	@command -v create-dmg >/dev/null || { echo "create-dmg not found — run: brew install create-dmg" >&2; exit 1; }
+	@$(call find_app,Release); \
+	rm -f $(APP_NAME)-$(CUR_VERSION).dmg && \
+	STAGE=$$(mktemp -d) && cp -R "$$APP" "$$STAGE/" && \
+	create-dmg \
+		--volname "Wacom Driver $(CUR_VERSION)" \
+		--background scripts/dmg-background.png \
+		--window-pos 200 120 \
+		--window-size 660 420 \
+		--icon-size 120 \
+		--icon "$(APP_NAME).app" 165 210 \
+		--hide-extension "$(APP_NAME).app" \
+		--app-drop-link 495 210 \
+		--no-internet-enable \
+		"$(APP_NAME)-$(CUR_VERSION).dmg" "$$STAGE"; \
+	status=$$?; rm -rf "$$STAGE"; \
+	[ $$status -eq 0 ] && echo "Created $(APP_NAME)-$(CUR_VERSION).dmg" || exit $$status
+
+release-notes: ## Generate grouped release notes from commits since last tag
+	@echo "## What's New in v$(CUR_VERSION)"; echo ""; \
+	LAST_TAG=$$(git describe --tags --abbrev=0 2>/dev/null || echo ""); \
+	if [ -n "$$LAST_TAG" ]; then echo "**Full Changelog**: $$LAST_TAG...v$(CUR_VERSION)"; echo ""; fi; \
+	bash scripts/changelog.sh
+
+prepare: ## Update changelog, commit, and build the release zip + dmg
+	@DATE=$$(date +%Y-%m-%d) && \
+	BODY="$$(bash scripts/changelog.sh)" && \
+	{ echo "# Changelog"; echo ""; echo "All notable changes to this project will be documented in this file."; echo ""; \
+	  echo "## [$(CUR_VERSION)] - $$DATE"; echo ""; printf '%s\n' "$$BODY"; echo ""; \
+	  tail -n +5 CHANGELOG.md; } > CHANGELOG.tmp && \
+	mv CHANGELOG.tmp CHANGELOG.md && \
+	echo "CHANGELOG.md updated"
+	$(MAKE) build-release
+	$(MAKE) --no-print-directory package-zip
+	$(MAKE) --no-print-directory package-dmg
+	git add project.yml CHANGELOG.md WacomDriver.xcodeproj
+	git commit -m "chore(release): v$(CUR_VERSION)"
+	@echo "Ready. Run 'make release' to tag and publish to GitHub."
+
+release: ## Tag, push, and create GitHub release (notes from CHANGELOG; one push so tests run once)
+	@NOTES=$$(awk '/^## \[$(CUR_VERSION)\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md); \
+	if [ -z "$$NOTES" ]; then \
+		echo "No CHANGELOG section for $(CUR_VERSION) — run 'make prepare' first." >&2; exit 1; \
+	fi; \
+	git tag -a "v$(CUR_VERSION)" -m "Release v$(CUR_VERSION)" && \
+	{ git push --atomic --follow-tags || { git tag -d "v$(CUR_VERSION)" >/dev/null; echo "Push failed (tests?); nothing was pushed (--atomic) and the local tag v$(CUR_VERSION) is deleted, so make release can run again." >&2; exit 1; }; } && \
+	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg \
+		--title "v$(CUR_VERSION)" \
+		--notes "$$NOTES" && \
+	rm -f $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg && \
+	echo "Published v$(CUR_VERSION) to GitHub Releases (notes from CHANGELOG; local zip + dmg removed)"
+
+undo-release: ## Undo the last release: delete the GitHub release, tag (local+remote), zip, and the release commit
+	@echo "Undoing release v$(CUR_VERSION)…"
+	-@$(GH) release delete "v$(CUR_VERSION)" --yes --cleanup-tag
+	-@git tag -d "v$(CUR_VERSION)" 2>/dev/null
+	-@rm -f $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg
+	@if [ "$$(git log -1 --format=%s)" = "chore(release): v$(CUR_VERSION)" ]; then \
+		echo "Dropping the 'chore(release): v$(CUR_VERSION)' commit and rewinding origin…"; \
+		git reset --hard HEAD~1 && \
+		git push --no-verify --force-with-lease origin "$$(git rev-parse --abbrev-ref HEAD)"; \
+	else \
+		echo "HEAD is not 'chore(release): v$(CUR_VERSION)' — left git history untouched."; \
+	fi
+	@echo "Undone v$(CUR_VERSION)."
+
 # --- Version ---
 
 CUR_VERSION = $(shell grep 'MARKETING_VERSION' project.yml | head -1 | sed 's/.*"\(.*\)"/\1/')
@@ -152,8 +263,8 @@ version: ## Show current version
 
 # --- Utilities ---
 
-setup: hooks ## Install xcodegen, the git hooks, and generate the project
-	brew install xcodegen
+setup: hooks ## Install dependencies (xcodegen, create-dmg), git hooks, and generate the project
+	brew install xcodegen create-dmg
 	xcodegen generate
 	@echo "Ready. Run 'make run' to try the driver."
 
@@ -183,5 +294,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(firstword $(MAKEFILE_LIST)) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: decision check-docs icon generate build build-release clean clean-build test open run probe wacom-stop wacom-start bump-patch bump-minor bump-major version setup hooks help
+.PHONY: dist dmg package-zip package-dmg dmg-background release-notes prepare release undo-release decision check-docs icon generate build build-release clean clean-build test open run probe wacom-stop wacom-start bump-patch bump-minor bump-major version setup hooks help
 .DEFAULT_GOAL := help

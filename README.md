@@ -34,7 +34,7 @@ Connecting or disconnecting a display is picked up within half a second, with no
 
 ## Getting started
 
-There is no prebuilt download; you build it from source.
+The dependable way is to build it from source:
 
 ```sh
 git clone https://github.com/carlosrberto/wacom-driver.git
@@ -46,6 +46,12 @@ make run      # stop Wacom's driver, build, and run
 On the first run macOS asks for **Accessibility** permission, and possibly **Input Monitoring**. Because `make run` starts the driver from your terminal, the permission goes to the terminal app. Approve it and run `make run` again.
 
 A tablet-and-pen icon appears in the menu bar, dimmed while the tablet is unplugged. Its menu has **Settings…**, **About** and **Quit**; Ctrl-C in the terminal also quits.
+
+### Prebuilt downloads
+
+[Releases](https://github.com/carlosrberto/wacom-driver/releases) carry a zip and a DMG of the app. They are not notarized by Apple yet, so macOS blocks the first launch: open the app once, then allow it under System Settings → Privacy & Security → **Open Anyway**. The app then needs Accessibility permission of its own, and you still have to stop Wacom's driver yourself (`scripts/wacom-stop.sh` from this repository).
+
+### Going back
 
 To go back to Wacom's driver, run `make wacom-start`. Nothing of Wacom's is uninstalled or changed; its driver also returns by itself at the next login.
 
@@ -88,6 +94,7 @@ make build    # build without running
 make test     # unit tests
 make open     # open in Xcode
 make icon     # regenerate the app icon after editing TabletIcon.swift
+make dist     # build a release zip; make dmg for a disk image
 ```
 
 The pen logic (clicks, drags, scrolling, screen mapping, report parsing) is covered by unit tests that need no tablet. After adding or removing a Swift file, or editing `project.yml`, run `make generate`.
