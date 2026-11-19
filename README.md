@@ -63,7 +63,8 @@ Choose **Settings…** from the menu bar item. Changes apply immediately.
 |---|---|
 | Upper button, Lower button | Right click, middle click, scroll or nothing |
 | Double-click distance | How close two taps must be to count as a double-click |
-| Scrolling speed | How far the content moves per millimetre of pen travel |
+| Vertical speed, Horizontal speed | How far the content moves per millimetre of pen travel, in each direction |
+| Lock to one direction | Each scroll goes only up and down or only sideways, whichever way the pen starts moving. Lift the tip to change direction. On by default. |
 | Drag threshold | How far the pen must move during a press before a drag starts. Raise it if clicks turn into drags. |
 | Quick-tap time | For this long after the tip touches, the quick-tap tolerance applies instead. Lower it if drags start late. |
 | Quick-tap tolerance | How far the pen may slide during a quick tap and still count as a click |

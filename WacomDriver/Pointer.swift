@@ -55,6 +55,15 @@ final class Pointer {
     private var tipUsedForScroll = false
     private var scrollRemainder = CGPoint.zero
 
+    private enum ScrollAxis { case horizontal, vertical }
+    /// The axis this scroll is locked to; nil until the pen has moved far
+    /// enough to show a direction, and whenever the lock is off.
+    private var scrollAxis: ScrollAxis?
+    /// Pen travel, in millimetres, collected while the direction is undecided.
+    private var scrollPending = CGPoint.zero
+    /// How far the pen must travel before its direction is trusted.
+    private let axisLockDistance: CGFloat = 1
+
     private var pressPoint = CGPoint.zero
     /// Where the current press landed on the tablet, in millimetres.
     private var pressPen = CGPoint.zero
@@ -103,9 +112,14 @@ final class Pointer {
             }
             tipUsedForScroll = true
             if let from = scrollFrom {
-                scroll(dx: (pen.x - from.x) * settings.scrollSpeed, dy: (pen.y - from.y) * settings.scrollSpeed)
+                let travel = lockedToAxis(
+                    CGPoint(x: pen.x - from.x, y: pen.y - from.y), enabled: settings.scrollAxisLock)
+                scroll(dx: travel.x * settings.scrollSpeedHorizontal, dy: travel.y * settings.scrollSpeed)
             } else {
+                // A new touch starts a new scroll, free to pick its direction.
                 scrollRemainder = .zero
+                scrollAxis = nil
+                scrollPending = .zero
             }
             scrollFrom = pen
             return
@@ -153,6 +167,22 @@ final class Pointer {
             pressed[i] = false
             post(buttons[i].up, at: last, button: buttons[i])
         }
+    }
+
+    /// With the lock on, holds pen travel back until the pen has moved far
+    /// enough to show a direction, then lets through only that axis, starting
+    /// with what was held back. The lock lasts until the tip lifts.
+    private func lockedToAxis(_ travel: CGPoint, enabled: Bool) -> CGPoint {
+        guard enabled else { return travel }
+        var travel = travel
+        if scrollAxis == nil {
+            scrollPending.x += travel.x
+            scrollPending.y += travel.y
+            guard hypot(scrollPending.x, scrollPending.y) >= axisLockDistance else { return .zero }
+            scrollAxis = abs(scrollPending.x) > abs(scrollPending.y) ? .horizontal : .vertical
+            travel = scrollPending
+        }
+        return scrollAxis == .horizontal ? CGPoint(x: travel.x, y: 0) : CGPoint(x: 0, y: travel.y)
     }
 
     private func scroll(dx: CGFloat, dy: CGFloat) {

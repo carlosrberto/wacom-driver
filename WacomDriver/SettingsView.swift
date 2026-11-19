@@ -23,9 +23,40 @@ struct SettingsView: View {
                     }
                     Card("Scrolling") {
                         SliderRow(
-                            title: "Speed", value: $store.settings.scrollSpeed,
-                            range: 10...150, step: 5, format: "%.0f", unit: "",
+                            title: "Vertical speed", value: $store.settings.scrollSpeed,
+                            range: 10...200, step: 5, format: "%.0f", unit: "",
                             help: "Hold the scroll button and drag the pen on the tablet to scroll.")
+                        Divider()
+                        SliderRow(
+                            title: "Horizontal speed", value: $store.settings.scrollSpeedHorizontal,
+                            range: 10...200, step: 5, format: "%.0f", unit: "",
+                            help: "How fast the content moves sideways.")
+                        Divider()
+                        ToggleRow(
+                            title: "Lock to one direction", isOn: $store.settings.scrollAxisLock,
+                            help: "Scroll only up and down or only sideways, whichever way the pen starts moving.")
+                    }
+                }
+                .frame(maxWidth: .infinity)
+
+                VStack(spacing: 22) {
+                    Card("Clicking and dragging") {
+                        SliderRow(
+                            title: "Drag threshold", value: $store.settings.clickSlop,
+                            range: 0.1...3, step: 0.05, format: "%.2f", unit: "mm",
+                            help: "How far the pen must move during a press before a drag starts. "
+                                + "Raise it if clicks turn into drags.")
+                        Divider()
+                        SliderRow(
+                            title: "Quick-tap time", value: $store.settings.tapTime,
+                            range: 0...0.4, step: 0.01, format: "%.2f", unit: "s",
+                            help: "For this long after the tip touches, the quick-tap tolerance applies instead. "
+                                + "Lower it if drags start late.")
+                        Divider()
+                        SliderRow(
+                            title: "Quick-tap tolerance", value: $store.settings.tapSlop,
+                            range: 0.5...5, step: 0.1, format: "%.1f", unit: "mm",
+                            help: "How far the pen may slide during a quick tap and still count as a click.")
                     }
                     Card("Double-clicking") {
                         SliderRow(
@@ -33,26 +64,6 @@ struct SettingsView: View {
                             range: 0.5...6, step: 0.1, format: "%.1f", unit: "mm",
                             help: "How close two taps must be to count as a double-click.")
                     }
-                }
-                .frame(maxWidth: .infinity)
-
-                Card("Clicking and dragging") {
-                    SliderRow(
-                        title: "Drag threshold", value: $store.settings.clickSlop,
-                        range: 0.1...3, step: 0.05, format: "%.2f", unit: "mm",
-                        help: "How far the pen must move during a press before a drag starts. "
-                            + "Raise it if clicks turn into drags.")
-                    Divider()
-                    SliderRow(
-                        title: "Quick-tap time", value: $store.settings.tapTime,
-                        range: 0...0.4, step: 0.01, format: "%.2f", unit: "s",
-                        help: "For this long after the tip touches, the quick-tap tolerance applies instead. "
-                            + "Lower it if drags start late.")
-                    Divider()
-                    SliderRow(
-                        title: "Quick-tap tolerance", value: $store.settings.tapSlop,
-                        range: 0.5...5, step: 0.1, format: "%.1f", unit: "mm",
-                        help: "How far the pen may slide during a quick tap and still count as a click.")
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -134,6 +145,28 @@ private struct PickerRow: View {
             }
             .labelsHidden()
             .fixedSize()
+        }
+    }
+}
+
+private struct ToggleRow: View {
+    let title: String
+    @Binding var isOn: Bool
+    let help: String
+
+    var body: some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                Text(help)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            Toggle(title, isOn: $isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
         }
     }
 }

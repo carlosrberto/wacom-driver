@@ -194,8 +194,45 @@ final class PointerTests: XCTestCase {
     func testScrollButtonWithTipDownScrollsWithoutMovingOrClicking() {
         pen(10, 10, lower: true)
         pen(10, 10, tip: true, lower: true)
+        pen(10, 12, tip: true, lower: true)
+        XCTAssertEqual(recorder.events, [.scroll(dx: 0, dy: 90)])
+    }
+
+    func testWithoutTheAxisLockScrollingIsFree() {
+        settings.scrollAxisLock = false
+        pen(10, 10, tip: true, lower: true)
         pen(11, 12, tip: true, lower: true)
-        XCTAssertEqual(recorder.events, [.scroll(dx: 45, dy: 90)])
+        XCTAssertEqual(recorder.events, [.scroll(dx: 100, dy: 90)])
+    }
+
+    func testScrollLocksToTheDirectionItStartsIn() {
+        pen(10, 10, tip: true, lower: true)
+        pen(10.5, 12, tip: true, lower: true)    // mostly down
+        pen(13, 12.5, tip: true, lower: true)    // then mostly sideways: still vertical
+        XCTAssertEqual(recorder.events, [.scroll(dx: 0, dy: 90), .scroll(dx: 0, dy: 22)])
+    }
+
+    func testScrollCanLockSideways() {
+        pen(10, 10, tip: true, lower: true)
+        pen(12, 10.5, tip: true, lower: true)
+        XCTAssertEqual(recorder.events, [.scroll(dx: 200, dy: 0)])
+    }
+
+    func testAxisLockWaitsForAClearDirectionThenCatchesUp() {
+        pen(10, 10, tip: true, lower: true)
+        pen(10, 10.5, tip: true, lower: true)    // too little to tell
+        XCTAssertEqual(recorder.events, [])
+        pen(10, 12, tip: true, lower: true)
+        XCTAssertEqual(recorder.events, [.scroll(dx: 0, dy: 90)])
+    }
+
+    func testLiftingTheTipReleasesTheAxisLock() {
+        pen(10, 10, tip: true, lower: true)
+        pen(10, 12, tip: true, lower: true)      // locked vertical
+        pen(10, 12, lower: true)                 // lift
+        pen(10, 12, tip: true, lower: true)
+        pen(12, 12, tip: true, lower: true)      // a new scroll, sideways
+        XCTAssertEqual(recorder.events, [.scroll(dx: 0, dy: 90), .scroll(dx: 200, dy: 0)])
     }
 
     func testScrollSpeedFollowsTheSettings() {
@@ -203,6 +240,14 @@ final class PointerTests: XCTestCase {
         pen(10, 10, tip: true, lower: true)
         pen(10, 13, tip: true, lower: true)
         XCTAssertEqual(recorder.events, [.scroll(dx: 0, dy: 30)])
+    }
+
+    func testHorizontalSpeedIsSeparateFromVertical() {
+        settings.scrollSpeed = 10
+        settings.scrollSpeedHorizontal = 30
+        pen(10, 10, tip: true, lower: true)
+        pen(13, 10, tip: true, lower: true)
+        XCTAssertEqual(recorder.events, [.scroll(dx: 90, dy: 0)])
     }
 
     func testHoveringWithTheScrollButtonDoesNothing() {

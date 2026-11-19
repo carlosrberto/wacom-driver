@@ -67,3 +67,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0009](0009-built-with-xcodegen-the-tests-are-not-hosted-in-the-app.md) | Built with xcodegen; the tests are not hosted in the app |
 | [0010](0010-the-artwork-is-drawn-in-code.md) | The artwork is drawn in code |
 | [0011](0011-agents-md-for-the-current-state-records-for-the-reasons.md) | AGENTS.md for the current state, records for the reasons |
+| [0012](0012-scrolling-locks-to-one-axis-as-an-option.md) | Scrolling locks to one axis, as an option |

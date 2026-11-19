@@ -87,6 +87,8 @@ A second tap that lands within the *double-click distance* and the system's doub
 
 While a pen button assigned to scrolling is held and the tip is on the surface, pen movement becomes pixel-precise scroll events and the cursor stays where it was. Lifting the tip pauses scrolling, so the pen can be repositioned like lifting a mouse. Touching the tip down for a scroll never clicks, including when the button is released before the tip.
 
+With *Lock to one direction* on, the default, each scroll keeps to one axis. The driver holds the first millimetre of pen travel back, picks the axis the pen moved further along, sends the held-back travel on that axis and ignores the other one until the tip lifts.
+
 ## Permissions
 
 Posting mouse events requires the **Accessibility** permission, and reading a HID device can require **Input Monitoring**. macOS ties both to the code signature of the app that asks. Started from a terminal, as `make run` does, the driver runs under the terminal's permission.

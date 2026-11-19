@@ -20,8 +20,13 @@ enum PenButtonAction: String, Codable, CaseIterable, Identifiable {
 struct Settings: Codable, Equatable {
     var upperButton = PenButtonAction.rightClick
     var lowerButton = PenButtonAction.scroll
-    /// Points scrolled per millimetre of pen travel.
+    /// Points scrolled per millimetre of pen travel, up and down.
     var scrollSpeed = 45.0
+    /// The same, sideways. Faster by default: content that scrolls sideways is
+    /// usually wide, and the tablet is mapped across more points that way.
+    var scrollSpeedHorizontal = 100.0
+    /// Keep each scroll to the axis the pen starts moving along.
+    var scrollAxisLock = true
     /// A pen tip never lands perfectly still, so the cursor is held at the
     /// press point until the pen moves further than this.
     var clickSlop = 0.75
@@ -41,6 +46,8 @@ struct Settings: Codable, Equatable {
         upperButton = try c.decodeIfPresent(PenButtonAction.self, forKey: .upperButton) ?? d.upperButton
         lowerButton = try c.decodeIfPresent(PenButtonAction.self, forKey: .lowerButton) ?? d.lowerButton
         scrollSpeed = try c.decodeIfPresent(Double.self, forKey: .scrollSpeed) ?? d.scrollSpeed
+        scrollSpeedHorizontal = try c.decodeIfPresent(Double.self, forKey: .scrollSpeedHorizontal) ?? d.scrollSpeedHorizontal
+        scrollAxisLock = try c.decodeIfPresent(Bool.self, forKey: .scrollAxisLock) ?? d.scrollAxisLock
         clickSlop = try c.decodeIfPresent(Double.self, forKey: .clickSlop) ?? d.clickSlop
         tapTime = try c.decodeIfPresent(Double.self, forKey: .tapTime) ?? d.tapTime
         tapSlop = try c.decodeIfPresent(Double.self, forKey: .tapSlop) ?? d.tapSlop
