@@ -71,3 +71,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0013](0013-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md) | Releases are signed with a Developer ID that stays out of the repository |
 | [0014](0014-a-launch-agent-starts-the-installed-copy-at-login.md) | A launch agent starts the installed copy at login |
 | [0015](0015-wacom-s-driver-is-disabled-not-uninstalled.md) | Wacom's driver is disabled, not uninstalled |
+| [0016](0016-releases-are-notarized.md) | Releases are notarized |

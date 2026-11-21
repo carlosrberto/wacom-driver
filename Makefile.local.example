@@ -11,3 +11,10 @@
 # `security find-identity -v -p codesigning` lists the identities you have.
 # SIGN_IDENTITY = Developer ID Application: Your Name (TEAMID1234)
 # TEAM_ID = TEAMID1234
+
+# Notarization of releases (make dist, make dmg, make prepare), so downloads
+# open without a warning. Needs a Developer ID identity above, and a
+# notarytool profile in your keychain, made once with an app-specific
+# password from account.apple.com:
+#   xcrun notarytool store-credentials <profile> --apple-id <email> --team-id <team>
+# NOTARY_PROFILE = <profile>

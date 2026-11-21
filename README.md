@@ -62,7 +62,7 @@ With a code signing identity in `Makefile.local` (see `Makefile.local.example`),
 
 ### Prebuilt downloads
 
-[Releases](https://github.com/carlosrberto/wacom-driver/releases) carry a zip and a DMG of the app. They are not notarized by Apple yet, so macOS blocks the first launch: open the app once, then allow it under System Settings → Privacy & Security → **Open Anyway**. The app then needs Accessibility permission of its own, and you still have to stop Wacom's driver yourself (`scripts/wacom-stop.sh` from this repository). A downloaded copy does not start at login by itself; `make install` sets that up.
+[Releases](https://github.com/carlosrberto/wacom-driver/releases) carry a zip and a DMG of the app, signed and notarized, for Apple Silicon and Intel. Drag it to Applications and open it. The app needs Accessibility permission of its own, and you still have to stop Wacom's driver yourself (`scripts/wacom-stop.sh` from this repository). A downloaded copy does not start at login by itself; `make install` sets that up.
 
 ### Going back
 

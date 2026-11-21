@@ -8,7 +8,7 @@ Turn the driver from something started by hand in a terminal into an installed a
 
 - [x] **Run `make install` on the owner's Mac** (2026-11-20): the signed copy runs from `/Applications` under its launch agent, the pen works under the hardened runtime, the Accessibility grant took effect without a restart, and Wacom's three agents show as disabled with none of its processes running.
 - [ ] **Live with it.** Still to see: the driver is back after a logout and after a reboot, with Wacom's processes absent; `kill -9` on it brings it back within about ten seconds; Quit from the menu does not; a reinstall keeps the Accessibility grant.
-- [ ] **Notarized releases** (step 6 below).
+- [x] **Notarized releases** (2026-11-20): built into `make dist`, `make dmg` and `make prepare` ([0016](../decisions/0016-releases-are-notarized.md)).
 - [ ] **Does a Wacom update, or opening Wacom Center, enable its agents again?** Not observed yet.
 
 ## Why it needed a certificate
@@ -19,7 +19,7 @@ A certificate gives the app a stable identity. The account will be a paid Apple 
 
 ## Steps
 
-Steps 1 to 5, 7 and 8 are done; they stay here as the description of what was built until the plan is deleted.
+All eight steps are done; they stay here as the description of what was built until the plan is deleted.
 
 1. **Certificate.** In Xcode → Settings → Accounts, sign in and create a Developer ID Application certificate (Manage Certificates). `security find-identity -v -p codesigning` then lists it.
 2. **Signing settings that stay out of the repository.** The identity and team ID belong to one person, and the repository is public. Read them from the gitignored `Makefile.local` (`SIGN_IDENTITY`, `TEAM_ID`), pass them to `xcodebuild` from `scripts/build.sh`, and keep ad hoc signing as the default so a fresh clone still builds. Document both in `Makefile.local.example`.

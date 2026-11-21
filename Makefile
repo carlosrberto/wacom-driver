@@ -42,7 +42,7 @@
 #
 # RELEASING (run in order):
 #   make bump-patch     1. Bump version (pick patch/minor/major)
-#   make prepare        2. Update CHANGELOG, build release zip + dmg, commit
+#   make prepare        2. Update CHANGELOG, build (and notarize) release zip + dmg, commit
 #   make release        3. Tag, push, and create GitHub Release
 #
 #   make undo-release   Undo the last release (GitHub release, tag, zip, commit)
@@ -88,9 +88,11 @@ GH ?= gh
 # Code signing for release builds, from Makefile.local. Without SIGN_IDENTITY a
 # release is signed ad hoc, like a debug build. With it, the release is signed
 # with that identity, a secure timestamp and the hardened runtime, which is
-# what notarization requires. Debug builds stay ad hoc: `make run` borrows the
+# what notarization requires. It also leaves out the get-task-allow debugging
+# entitlement Xcode adds to a plain build, which notarization rejects. Debug
+# builds stay ad hoc: `make run` borrows the
 # terminal's permissions, so they need no identity of their own.
-SIGN_ARGS = $(if $(SIGN_IDENTITY),CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)" DEVELOPMENT_TEAM="$(TEAM_ID)" ENABLE_HARDENED_RUNTIME=YES OTHER_CODE_SIGN_FLAGS=--timestamp)
+SIGN_ARGS = $(if $(SIGN_IDENTITY),CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)" DEVELOPMENT_TEAM="$(TEAM_ID)" ENABLE_HARDENED_RUNTIME=YES OTHER_CODE_SIGN_FLAGS=--timestamp CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO)
 
 # The installed copy's launch agent (scripts/install.sh).
 AGENT_LABEL = com.carlosroberto.wacom-driver
@@ -179,17 +181,25 @@ wacom-start: ## Start Wacom's official driver again (quits ours first)
 
 # --- Distribution ---
 
-dist: build-release ## Build release and create a version-stamped distributable zip
-	@$(MAKE) --no-print-directory package-zip
+dist: build-release ## Build release (notarized if NOTARY_PROFILE is set) and create a version-stamped distributable zip
+	@$(MAKE) --no-print-directory notarize-app package-zip
 
 dmg-background: ## Regenerate the DMG background image (scripts/dmg-background.png)
 	swift scripts/generate-dmg-background.swift
 
-dmg: build-release ## Build release and create a styled drag-to-Applications DMG
-	@$(MAKE) --no-print-directory package-dmg
+dmg: build-release ## Build release (notarized if NOTARY_PROFILE is set) and create a styled drag-to-Applications DMG
+	@$(MAKE) --no-print-directory notarize-app package-dmg
 
 # Packaging only, from the Release build already there: dist and dmg build
 # first; prepare builds once, then runs both.
+# Notarizes the Release build in place and staples its ticket, so the zip and
+# the DMG made from it both carry a notarized app. Skipped without
+# NOTARY_PROFILE (Makefile.local); needs SIGN_IDENTITY to be a Developer ID.
+notarize-app:
+	@if [ -z "$(NOTARY_PROFILE)" ]; then echo "Not notarizing: NOTARY_PROFILE is not set (see Makefile.local.example)"; exit 0; fi; \
+	$(call find_app,Release); \
+	scripts/notarize.sh "$$APP" "$(NOTARY_PROFILE)"
+
 package-zip:
 	@$(call find_app,Release); \
 	rm -f $(APP_NAME)-$(CUR_VERSION).zip && \
@@ -214,6 +224,9 @@ package-dmg:
 		"$(APP_NAME)-$(CUR_VERSION).dmg" "$$STAGE"; \
 	status=$$?; rm -rf "$$STAGE"; \
 	[ $$status -eq 0 ] && echo "Created $(APP_NAME)-$(CUR_VERSION).dmg" || exit $$status
+	@# The disk image is what gets downloaded, so it is signed and notarized too.
+	@if [ -n "$(SIGN_IDENTITY)" ]; then codesign --sign "$(SIGN_IDENTITY)" --timestamp "$(APP_NAME)-$(CUR_VERSION).dmg"; fi
+	@if [ -n "$(NOTARY_PROFILE)" ]; then scripts/notarize.sh "$(APP_NAME)-$(CUR_VERSION).dmg" "$(NOTARY_PROFILE)"; fi
 
 release-notes: ## Generate grouped release notes from commits since last tag
 	@echo "## What's New in v$(CUR_VERSION)"; echo ""; \
@@ -230,6 +243,7 @@ prepare: ## Update changelog, commit, and build the release zip + dmg
 	mv CHANGELOG.tmp CHANGELOG.md && \
 	echo "CHANGELOG.md updated"
 	$(MAKE) build-release
+	$(MAKE) --no-print-directory notarize-app
 	$(MAKE) --no-print-directory package-zip
 	$(MAKE) --no-print-directory package-dmg
 	git add project.yml CHANGELOG.md WacomDriver.xcodeproj
@@ -329,5 +343,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(firstword $(MAKEFILE_LIST)) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: install uninstall start stop dist dmg package-zip package-dmg dmg-background release-notes prepare release undo-release decision check-docs icon generate build build-release clean clean-build test open run probe wacom-stop wacom-start bump-patch bump-minor bump-major version setup hooks help
+.PHONY: notarize-app install uninstall start stop dist dmg package-zip package-dmg dmg-background release-notes prepare release undo-release decision check-docs icon generate build build-release clean clean-build test open run probe wacom-stop wacom-start bump-patch bump-minor bump-major version setup hooks help
 .DEFAULT_GOAL := help
