@@ -6,6 +6,8 @@ It is one lightweight menu bar app. It starts instantly, picks the tablet up the
 
 This is a personal project, built for one tablet and one way of using it. It is published in case it is useful to someone else. It is not affiliated with or endorsed by Wacom.
 
+![The settings window, on its Pen tab](docs/screenshots/settings.png)
+
 ## What it does
 
 | Input | Result |
@@ -28,13 +30,23 @@ Connecting or disconnecting a display is picked up within half a second, with no
 
 ## Requirements
 
-- macOS 13.3 or later
-- Xcode, and [xcodegen](https://github.com/yonaskolb/XcodeGen) (`make setup` installs it with Homebrew)
-- Wacom's official driver stopped. The two cannot run at the same time; `make run` stops it for you.
+- macOS 13.3 or later, on Apple Silicon or Intel
+- A Wacom Intuos BT S connected over USB
+- Wacom's official driver not running: the two would both move the cursor. See [Wacom's own driver](#wacoms-own-driver).
+
+Building from source also needs Xcode and [xcodegen](https://github.com/yonaskolb/XcodeGen), which `make setup` installs with Homebrew.
 
 ## Getting started
 
-The dependable way is to build it from source:
+### Download
+
+1. Get the DMG or the zip from [Releases](https://github.com/carlosrberto/wacom-driver/releases). Both are signed and notarized.
+2. Drag the app to Applications and open it. A tablet-and-pen icon appears in the menu bar, dimmed while the tablet is unplugged.
+3. Allow it under System Settings → Privacy & Security → **Accessibility** when macOS asks (the icon's menu has a shortcut there), and under **Input Monitoring** if it asks for that too. Without Accessibility the pen does nothing.
+4. Open **Settings…** from the menu bar icon and turn on **Start at login**.
+5. Stop or remove [Wacom's own driver](#wacoms-own-driver).
+
+### Build from source
 
 ```sh
 git clone https://github.com/carlosrberto/wacom-driver.git
@@ -43,31 +55,33 @@ make setup    # once: xcodegen, git hooks, Xcode project
 make run      # stop Wacom's driver, build, and run
 ```
 
-On the first run macOS asks for **Accessibility** permission, and possibly **Input Monitoring**. Because `make run` starts the driver from your terminal, the permission goes to the terminal app. Approve it and run `make run` again.
+`make run` is for trying the driver. It runs from your terminal, so the Accessibility permission goes to the terminal app; approve it and run `make run` again. Ctrl-C quits.
 
-A tablet-and-pen icon appears in the menu bar, dimmed while the tablet is unplugged. Its menu has **Settings…**, **About** and **Quit**; Ctrl-C in the terminal also quits.
-
-### Installing it
-
-`make run` is for trying the driver. To keep it:
+To keep it:
 
 ```sh
 make install
 ```
 
-This builds a release, copies it to `/Applications/Wacom Driver.app`, sets it to start at login and to restart if it ever crashes, and switches Wacom's driver off so it stays off after a reboot. The installed app needs its own Accessibility permission: allow **Wacom Driver** under System Settings → Privacy & Security → Accessibility. If the pen still does not respond afterwards, run `make stop` and then `make start`.
+This builds a release, copies it to `/Applications/Wacom Driver.app`, sets it to start at login and to restart if it ever crashes, and switches Wacom's driver off so it stays off after a reboot. The installed app needs its own Accessibility permission. If the pen still does not respond after you allow it, run `make stop` and then `make start`.
 
-`make uninstall` reverses all of it and switches Wacom's driver back on. Nothing of Wacom's is ever removed.
+`make uninstall` reverses all of it and switches Wacom's driver back on, if it is still installed.
 
 With a code signing identity in `Makefile.local` (see `Makefile.local.example`), macOS remembers the permission across reinstalls. Without one the app still works, but you approve it again after each `make install`.
 
-### Prebuilt downloads
+### Wacom's own driver
 
-[Releases](https://github.com/carlosrberto/wacom-driver/releases) carry a zip and a DMG of the app, signed and notarized, for Apple Silicon and Intel. Drag it to Applications and open it. The app needs Accessibility permission of its own, and you still have to stop Wacom's driver yourself (`scripts/wacom-stop.sh` from this repository). Turn on **Start at login** in its settings if you want that; `make install` does it for you.
+Wacom's driver and this one cannot run together. There are three ways to deal with it:
 
-### Going back
+| | How | Lasts |
+|---|---|---|
+| Stop it | `make wacom-stop`, or `scripts/wacom-stop.sh` | Until the next login. `make wacom-start` brings it back sooner. |
+| Disable it | `make install` does this | Across reboots, until `make uninstall`. Nothing of Wacom's is removed. |
+| Uninstall it | Open **Wacom Tablet Utility** (in Applications → Wacom Tablet) and click **Uninstall** | For good, until you install it again |
 
-After `make run`, `make wacom-start` brings Wacom's driver back, and it also returns by itself at the next login. After `make install`, use `make uninstall`.
+Wacom Center is the only way to update the tablet's firmware, so uninstalling means reinstalling Wacom's driver if you ever need a firmware update.
+
+While Wacom's driver is stopped or disabled, **Wacom Center stops responding** when opened: it waits for services that are not running. Wacom Tablet Utility still works.
 
 ## Settings
 
@@ -112,9 +126,9 @@ Settings are stored in `~/Library/Application Support/WacomDriver/settings.json`
 
 **The pen covers only one screen, or only part of the tablet responds.** The tablet has probably switched to Android mode, where it shows up with USB vendor ID `2d1f` instead of `056a` and no driver recognises it. Hold the two outer buttons on the tablet for 3–4 seconds to switch back. This is easy to trigger by accident.
 
-**The cursor does not move.** Check that the terminal has Accessibility permission (System Settings → Privacy & Security), and that Wacom's driver is not running (`make wacom-stop`).
+**The cursor does not move.** Check that the app has Accessibility permission under System Settings → Privacy & Security (the terminal app, if you started it with `make run`), and that Wacom's driver is not running.
 
-**Every click happens twice.** Wacom's driver is running alongside this one; run `make wacom-stop`, or `make install` again if a Wacom update switched it back on. Two copies of this driver cannot run together: a second one exits at once.
+**Every click happens twice, or the cursor fights you.** Wacom's driver is running alongside this one; see [Wacom's own driver](#wacoms-own-driver). After a Wacom update, `make install` again switches it back off. Two copies of this driver cannot run together: a second one exits at once.
 
 **Is the tablet sending anything?** `make probe` prints the raw reports and the parsed pen state for 10 seconds without posting any events. It works even while Wacom's driver is running.
 
