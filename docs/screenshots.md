@@ -25,7 +25,13 @@ Which display the tablet maps onto, left-handed use, smoothing, and an action fo
 The screenshots are taken by hand, in the light appearance, with the tablet plugged in so the header reads "Tablet connected":
 
 1. Open the settings window and choose the tab.
-2. Press ⌘⇧4, then Space, and hold Option while clicking the window. Holding Option leaves the shadow out.
-3. Save each over its file in `docs/screenshots/`: `settings-pen.png`, `settings-scrolling.png`, `settings-tablet.png`.
+2. Press ⌘⇧4, then Space, and hold Option while clicking the window. Holding Option leaves macOS's wide shadow out.
+3. Frame the capture, which adds a hairline edge and a small shadow, and writes it into place:
 
-The values shown are the owner's own; a fresh install starts from the defaults listed in the README.
+   ```sh
+   swift scripts/frame-screenshot.swift ~/Desktop/capture.png docs/screenshots/settings-pen.png
+   ```
+
+   The files are `settings-pen.png`, `settings-scrolling.png` and `settings-tablet.png`. Run the script on the raw capture, never on an image it has already framed.
+
+Without the edge, a light window on a light page has no visible outline. The values shown are the owner's own; a fresh install starts from the defaults listed in the README.
