@@ -14,16 +14,17 @@ This is a personal project, built for one tablet and one way of using it. It is 
 | Pen tip | Left click, double-click and drag |
 | Upper pen button | Right click (configurable) |
 | Lower pen button + tip on the surface | Scrolls in any direction; lift the tip to reposition (configurable) |
+| The four buttons on the tablet | Whatever you assign: a keyboard shortcut, a held modifier key, a click, or switching display. Nothing by default. |
 
 Connecting or disconnecting a display is picked up within half a second, with no restart.
 
 ## What it does not do
 
 - **Drawing features:** no pressure, tilt or eraser. Apps see an ordinary mouse.
-- **Tablet buttons:** the four buttons on the tablet itself are ignored.
 - **Bluetooth:** USB only.
 - **Other tablets:** only the Intuos BT S (USB ID `056a:0376`) is matched. See [Other tablets](#other-tablets).
 - **Mouse mode:** positioning is absolute; there is no relative mode.
+- **A chosen tablet area:** the whole tablet always maps onto the display, or displays, you pick.
 
 ## Requirements
 
@@ -62,7 +63,7 @@ With a code signing identity in `Makefile.local` (see `Makefile.local.example`),
 
 ### Prebuilt downloads
 
-[Releases](https://github.com/carlosrberto/wacom-driver/releases) carry a zip and a DMG of the app, signed and notarized, for Apple Silicon and Intel. Drag it to Applications and open it. The app needs Accessibility permission of its own, and you still have to stop Wacom's driver yourself (`scripts/wacom-stop.sh` from this repository). A downloaded copy does not start at login by itself; `make install` sets that up.
+[Releases](https://github.com/carlosrberto/wacom-driver/releases) carry a zip and a DMG of the app, signed and notarized, for Apple Silicon and Intel. Drag it to Applications and open it. The app needs Accessibility permission of its own, and you still have to stop Wacom's driver yourself (`scripts/wacom-stop.sh` from this repository). Turn on **Start at login** in its settings if you want that; `make install` does it for you.
 
 ### Going back
 
@@ -70,18 +71,40 @@ After `make run`, `make wacom-start` brings Wacom's driver back, and it also ret
 
 ## Settings
 
-Choose **Settings…** from the menu bar item. Changes apply immediately.
+Choose **Settings…** from the menu bar item. Changes apply immediately. The window has three tabs, and a **Start at login** switch that works in an installed copy.
+
+**Pen**
 
 | Setting | What it controls |
 |---|---|
 | Upper button, Lower button | Right click, middle click, scroll or nothing |
-| Double-click distance | How close two quick taps must be to count as a double-click. Lower it if quick clicks on nearby items stick. |
-| Double-tap time | How soon the second tap must follow the first to use that distance. Later than this, it has to land back on the same spot. |
-| Vertical speed, Horizontal speed | How far the content moves per millimetre of pen travel, in each direction |
-| Lock to one direction | Each scroll goes only up and down or only sideways, whichever way the pen starts moving. Lift the tip to change direction. On by default. |
 | Drag threshold | How far the pen must move during a press before a drag starts. Raise it if clicks turn into drags. |
 | Quick-tap time | For this long after the tip touches, the quick-tap tolerance applies instead. Lower it if drags start late. |
 | Quick-tap tolerance | How far the pen may slide during a quick tap and still count as a click |
+| Double-click distance | How close two quick taps must be to count as a double-click. Lower it if quick clicks on nearby items stick. |
+| Double-tap time | How soon the second tap must follow the first to use that distance. Later than this, it has to land back on the same spot. |
+
+**Scrolling**
+
+| Setting | What it controls |
+|---|---|
+| Vertical, Horizontal speed | How far the content moves per millimetre of pen travel, in each direction |
+| Reverse direction | Off: the content follows the pen. On: it moves the other way, like a scroll bar. |
+| Lock to one direction | Each scroll goes only up and down or only sideways, whichever way the pen starts moving. Lift the tip to change direction. On by default. |
+| Lock after | How far the pen travels before that direction is picked |
+
+**Tablet**
+
+| Setting | What it controls |
+|---|---|
+| Display | All displays, or a single one |
+| Left-handed | For the tablet turned half a turn, with its buttons on the other side |
+| Smoothing | Steadies the cursor against a shaky hand; higher values make it trail the pen. Off by default. |
+| Button 1 to 4 | What each button on the tablet does: nothing, a keyboard shortcut you record, Shift, Command, Option or Control held while the button is down, a middle, right or double click, opening the settings, or switching the display the tablet maps onto |
+
+To record a shortcut, choose *Keyboard shortcut*, click the button beside it and press the keys. Escape cancels; Delete clears. A modifier held with a tablet button also applies to the pen, so Shift-click and Command-click work.
+
+Holding the two outer tablet buttons together for a few seconds switches the tablet to Android mode (see Troubleshooting). That is built into the tablet.
 
 Settings are stored in `~/Library/Application Support/WacomDriver/settings.json`.
 

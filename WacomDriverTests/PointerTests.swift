@@ -25,6 +25,9 @@ func penReport(
 enum Recorded: Equatable {
     case mouse(CGEventType, CGPoint, CGMouseButton, clicks: Int64)
     case scroll(dx: Int32, dy: Int32)
+    case key(KeyCombo, down: Bool)
+    case modifiers(UInt64)
+    case click(CGMouseButton, count: Int)
 }
 
 final class Recorder: PointerOutput {
@@ -36,6 +39,18 @@ final class Recorder: PointerOutput {
 
     func scroll(dx: Int32, dy: Int32) {
         events.append(.scroll(dx: dx, dy: dy))
+    }
+
+    func key(_ combo: KeyCombo, down: Bool) {
+        events.append(.key(combo, down: down))
+    }
+
+    func setHeldModifiers(_ flags: CGEventFlags) {
+        events.append(.modifiers(flags.rawValue))
+    }
+
+    func click(_ button: CGMouseButton, count: Int) {
+        events.append(.click(button, count: count))
     }
 
     var mouseTypes: [CGEventType] {
@@ -270,7 +285,58 @@ final class PointerTests: XCTestCase {
         XCTAssertFalse(recorder.mouseTypes.contains(.rightMouseDown))
     }
 
+    // MARK: Orientation and smoothing
+
+    func testLeftHandedTurnsTheTabletHalfATurn() {
+        settings.leftHanded = true
+        pen(10, 10)
+        XCTAssertEqual(recorder.events, [.mouse(.mouseMoved, at(142, 85), .left, clicks: 1)])
+    }
+
+    func testLeftHandedScrollStillFollowsThePen() {
+        settings.leftHanded = true
+        pen(10, 10, tip: true, lower: true)
+        pen(10, 12, tip: true, lower: true)   // towards the user's top edge once turned
+        XCTAssertEqual(recorder.events, [.scroll(dx: 0, dy: -90)])
+    }
+
+    func testSmoothingMovesPartOfTheWayEachReport() {
+        settings.smoothing = 0.5
+        pen(10, 10)
+        pen(20, 10)
+        pen(20, 10)
+        XCTAssertEqual(recorder.events, [
+            .mouse(.mouseMoved, at(10, 10), .left, clicks: 1),
+            .mouse(.mouseMoved, at(15, 10), .left, clicks: 1),
+            .mouse(.mouseMoved, at(17.5, 10), .left, clicks: 1),
+        ])
+    }
+
+    func testSmoothingStartsAfreshWhenThePenComesBackIntoRange() {
+        settings.smoothing = 0.5
+        pen(10, 10)
+        pen(10, 10, inRange: false)
+        pen(60, 40)
+        XCTAssertEqual(recorder.events.last, .mouse(.mouseMoved, at(60, 40), .left, clicks: 1))
+    }
+
     // MARK: Scrolling
+
+    func testReversedScrollMovesAgainstThePen() {
+        settings.scrollInverted = true
+        pen(10, 10, tip: true, lower: true)
+        pen(10, 12, tip: true, lower: true)
+        XCTAssertEqual(recorder.events, [.scroll(dx: 0, dy: -90)])
+    }
+
+    func testAxisLockDistanceFollowsTheSettings() {
+        settings.scrollAxisLockDistance = 3
+        pen(10, 10, tip: true, lower: true)
+        pen(10, 12, tip: true, lower: true)   // 2 mm: not enough to pick a direction yet
+        XCTAssertEqual(recorder.events, [])
+        pen(10, 14, tip: true, lower: true)
+        XCTAssertEqual(recorder.events, [.scroll(dx: 0, dy: 180)])
+    }
 
     func testScrollButtonWithTipDownScrollsWithoutMovingOrClicking() {
         pen(10, 10, lower: true)

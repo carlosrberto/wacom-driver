@@ -73,3 +73,6 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0015](0015-wacom-s-driver-is-disabled-not-uninstalled.md) | Wacom's driver is disabled, not uninstalled |
 | [0016](0016-releases-are-notarized.md) | Releases are notarized |
 | [0017](0017-a-double-click-holds-the-cursor-from-the-first-tap-to-the-end-of-the-second.md) | A double-click holds the cursor from the first tap to the end of the second |
+| [0018](0018-the-tablet-s-buttons-run-actions-chosen-in-the-settings.md) | The tablet's buttons run actions chosen in the settings |
+| [0019](0019-one-display-left-handed-use-smoothing-and-scroll-direction-are-options.md) | One display, left-handed use, smoothing and scroll direction are options |
+| [0020](0020-the-app-writes-its-own-launch-agent.md) | The app writes its own launch agent |

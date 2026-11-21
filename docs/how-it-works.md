@@ -20,6 +20,8 @@ tablet ──HID reports──▶ PenReport ──▶ Pointer ──mouse / scro
 | `Tablet.swift` | Everything specific to this tablet: USB IDs, coordinate range, and `PenReport`, which decodes one report. |
 | `Screens.swift` | Maps a tablet position onto the connected displays. |
 | `Pointer.swift` | The pen logic: turns a stream of pen reports into clicks, drags and scrolling. |
+| `TabletButtons.swift` | Turns presses of the tablet's four buttons into the actions assigned in the settings. |
+| `LoginItem.swift` | Writes and removes the launch agent that starts the driver at login. |
 | `Settings.swift` | The settings and the store that saves them. |
 | `AppDelegate.swift`, `SettingsView.swift` | The menu bar item, the settings window and the About window (`AboutView.swift`). |
 | `TabletIcon.swift` | The artwork, drawn in code: the menu bar glyph, and the app icon that `make icon` renders into the asset catalog. |
@@ -54,7 +56,7 @@ The coordinates are in hundredths of a millimetre, which matches the 152 × 95 m
    └ flags: in range + tip
 ```
 
-The four buttons on the tablet arrive in a separate report (ID `0x11`), one bit each. The driver ignores it.
+The four buttons on the tablet arrive in a separate report (ID `0x11`): byte 1 has one bit per button, set while it is down. `PadReport` decodes it and `TabletButtons` runs the action assigned to each button. Which bit is which button, left to right, is taken from the descriptor and has not been checked against real presses; `make probe` prints the buttons that are down.
 
 ### Android mode
 
@@ -62,7 +64,7 @@ Holding the two outer tablet buttons for a few seconds switches the tablet to An
 
 ## Mapping to the displays
 
-The full tablet surface is stretched over the bounding box of all active displays, in the global coordinate space macOS uses for mouse events. The display list is re-read at most twice a second while the pen is in use, so display changes need no notification handling.
+The full tablet surface is stretched over the bounding box of all active displays, or over one display if the settings name one, in the global coordinate space macOS uses for mouse events. The display list is re-read at most twice a second while the pen is in use, so display changes need no notification handling.
 
 When displays differ in size, the bounding box has areas that belong to no display. A position that lands there is snapped to the nearest point on a display.
 

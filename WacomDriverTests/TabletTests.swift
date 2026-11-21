@@ -38,6 +38,26 @@ final class PenReportTests: XCTestCase {
     }
 }
 
+final class PadReportTests: XCTestCase {
+    private func parse(_ bytes: [UInt8]) -> PadReport? {
+        bytes.withUnsafeBufferPointer { PadReport($0) }
+    }
+
+    func testReadsOneBitPerButton() throws {
+        XCTAssertEqual(try XCTUnwrap(parse([0x11, 0b0101, 0, 0])).buttons, 0b0101)
+        XCTAssertEqual(try XCTUnwrap(parse([0x11, 0x00])).buttons, 0)
+    }
+
+    func testIgnoresTheBitsThatAreNotButtons() throws {
+        XCTAssertEqual(try XCTUnwrap(parse([0x11, 0xF8])).buttons, 0b1000)
+    }
+
+    func testIgnoresOtherReportsAndShortOnes() {
+        XCTAssertNil(parse([0x10, 0x01]))
+        XCTAssertNil(parse([0x11]))
+    }
+}
+
 final class ScreensTests: XCTestCase {
     /// An ultrawide main display with a laptop display to its left, lower down.
     private let twoDisplays = [
@@ -68,6 +88,63 @@ final class ScreensTests: XCTestCase {
     }
 }
 
+final class LoginItemTests: XCTestCase {
+    private var folder: URL!
+
+    override func setUp() {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    }
+
+    override func tearDown() {
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    private func item(executable: String = "/Applications/Wacom Driver.app/Contents/MacOS/WacomDriver") -> LoginItem {
+        LoginItem(
+            executable: executable,
+            agentURL: folder.appendingPathComponent("LaunchAgents/agent.plist"),
+            logPath: folder.appendingPathComponent("Logs/driver.log").path)
+    }
+
+    func testEnablingWritesAnAgentThatStartsThisCopyAndRestartsItAfterACrash() throws {
+        let item = item()
+        XCTAssertFalse(item.isEnabled)
+        try item.enable()
+        XCTAssertTrue(item.isEnabled)
+
+        let data = try Data(contentsOf: item.agentURL)
+        let plist = try XCTUnwrap(
+            PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        XCTAssertEqual(plist["Label"] as? String, "com.carlosroberto.wacom-driver")
+        XCTAssertEqual(plist["ProgramArguments"] as? [String], [item.executable])
+        XCTAssertEqual(plist["RunAtLoad"] as? Bool, true)
+        XCTAssertEqual(plist["KeepAlive"] as? [String: Bool], ["SuccessfulExit": false])
+    }
+
+    func testDisablingRemovesTheAgent() throws {
+        let item = item()
+        try item.enable()
+        try item.disable()
+        XCTAssertFalse(item.isEnabled)
+        XCTAssertNil(item.registeredExecutable)
+        try item.disable()   // already off: not an error
+    }
+
+    func testAnAgentForAnotherCopyDoesNotCountAsEnabled() throws {
+        try item(executable: "/Applications/Old.app/Contents/MacOS/WacomDriver").enable()
+        XCTAssertFalse(item().isEnabled)
+        XCTAssertEqual(item().registeredExecutable, "/Applications/Old.app/Contents/MacOS/WacomDriver")
+    }
+
+    func testABuildFolderCopyCannotRegisterItself() {
+        let build = item(executable:
+            "/Users/someone/Library/Developer/Xcode/DerivedData/WacomDriver-abc/Build/Products/Debug/WacomDriver.app/Contents/MacOS/WacomDriver")
+        XCTAssertFalse(build.canEnable)
+        XCTAssertThrowsError(try build.enable())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: build.agentURL.path))
+    }
+}
+
 final class SettingsTests: XCTestCase {
     func testMissingKeysKeepTheirDefaults() throws {
         let saved = try JSONDecoder().decode(Settings.self, from: Data(#"{"scrollSpeed": 80}"#.utf8))
@@ -76,9 +153,20 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(saved, expected)
     }
 
+    func testThereIsAlwaysOneBindingPerTabletButton() throws {
+        let json = #"{"tabletButtons": [{"action": "holdShift"}]}"#
+        let saved = try JSONDecoder().decode(Settings.self, from: Data(json.utf8))
+        XCTAssertEqual(saved.tabletButtons.count, Tablet.buttonCount)
+        XCTAssertEqual(saved.tabletButtons[0].action, .holdShift)
+        XCTAssertEqual(saved.tabletButtons[3], TabletButtonBinding())
+    }
+
     func testSettingsSurviveARoundTrip() throws {
         var settings = Settings()
         settings.lowerButton = .middleClick
+        settings.mappedDisplay = "A-DISPLAY"
+        settings.tabletButtons[1] = TabletButtonBinding(
+            action: .shortcut, shortcut: KeyCombo(keyCode: 6, command: true, label: "Z"))
         settings.tapTime = 0.2
         let decoded = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
         XCTAssertEqual(decoded, settings)

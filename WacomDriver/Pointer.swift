@@ -6,11 +6,18 @@ import CoreGraphics
 protocol PointerOutput: AnyObject {
     func mouse(_ type: CGEventType, at point: CGPoint, button: CGMouseButton, clickCount: Int64, delta: CGPoint)
     func scroll(dx: Int32, dy: Int32)
+    /// A key going down or up, with the modifiers of its shortcut.
+    func key(_ combo: KeyCombo, down: Bool)
+    /// Modifier keys to hold from now on, also across mouse events.
+    func setHeldModifiers(_ flags: CGEventFlags)
+    /// A click where the cursor is now.
+    func click(_ button: CGMouseButton, count: Int)
 }
 
-/// Posts events to the system, as if they came from a hardware mouse.
+/// Posts events to the system, as if they came from hardware.
 final class SystemPointerOutput: PointerOutput {
     private let source = CGEventSource(stateID: .hidSystemState)
+    private var heldModifiers: CGEventFlags = []
 
     func mouse(_ type: CGEventType, at point: CGPoint, button: CGMouseButton, clickCount: Int64, delta: CGPoint) {
         guard let event = CGEvent(
@@ -19,15 +26,58 @@ final class SystemPointerOutput: PointerOutput {
         event.setIntegerValueField(.mouseEventClickState, value: clickCount)
         event.setIntegerValueField(.mouseEventDeltaX, value: Int64(delta.x))
         event.setIntegerValueField(.mouseEventDeltaY, value: Int64(delta.y))
+        event.flags.insert(heldModifiers)
         event.post(tap: .cghidEventTap)
     }
 
     func scroll(dx: Int32, dy: Int32) {
         // Positive wheel values move the content down and to the right.
-        CGEvent(
+        guard let event = CGEvent(
             scrollWheelEvent2Source: source, units: .pixel, wheelCount: 2,
-            wheel1: dy, wheel2: dx, wheel3: 0)?
-            .post(tap: .cghidEventTap)
+            wheel1: dy, wheel2: dx, wheel3: 0) else { return }
+        event.flags.insert(heldModifiers)
+        event.post(tap: .cghidEventTap)
+    }
+
+    func key(_ combo: KeyCombo, down: Bool) {
+        guard let event = CGEvent(keyboardEventSource: source, virtualKey: combo.keyCode, keyDown: down) else { return }
+        var flags = heldModifiers
+        if combo.command { flags.insert(.maskCommand) }
+        if combo.shift { flags.insert(.maskShift) }
+        if combo.option { flags.insert(.maskAlternate) }
+        if combo.control { flags.insert(.maskControl) }
+        event.flags = flags
+        event.post(tap: .cghidEventTap)
+    }
+
+    func setHeldModifiers(_ flags: CGEventFlags) {
+        // The left-hand modifier keys, pressed or released like real ones, so
+        // apps that watch the keyboard see them too.
+        let keys: [(CGEventFlags, CGKeyCode)] = [
+            (.maskShift, 56), (.maskControl, 59), (.maskAlternate, 58), (.maskCommand, 55),
+        ]
+        for (flag, keyCode) in keys where flags.contains(flag) != heldModifiers.contains(flag) {
+            guard let event = CGEvent(
+                keyboardEventSource: source, virtualKey: keyCode, keyDown: flags.contains(flag)) else { continue }
+            event.type = .flagsChanged
+            event.flags = flags
+            event.post(tap: .cghidEventTap)
+        }
+        heldModifiers = flags
+    }
+
+    func click(_ button: CGMouseButton, count: Int) {
+        guard let point = CGEvent(source: nil)?.location else { return }
+        let types: (CGEventType, CGEventType)
+        switch button {
+        case .left: types = (.leftMouseDown, .leftMouseUp)
+        case .right: types = (.rightMouseDown, .rightMouseUp)
+        default: types = (.otherMouseDown, .otherMouseUp)
+        }
+        for number in 1...max(count, 1) {
+            mouse(types.0, at: point, button: button, clickCount: Int64(number), delta: .zero)
+            mouse(types.1, at: point, button: button, clickCount: Int64(number), delta: .zero)
+        }
     }
 }
 
@@ -61,8 +111,9 @@ final class Pointer {
     private var scrollAxis: ScrollAxis?
     /// Pen travel, in millimetres, collected while the direction is undecided.
     private var scrollPending = CGPoint.zero
-    /// How far the pen must travel before its direction is trusted.
-    private let axisLockDistance: CGFloat = 1
+    /// The previous position after smoothing, in tablet units; nil when the
+    /// pen has just come into range.
+    private var smoothed: CGPoint?
 
     private var pressPoint = CGPoint.zero
     /// Where the current press landed on the tablet, in millimetres.
@@ -77,7 +128,9 @@ final class Pointer {
     init(
         output: PointerOutput = SystemPointerOutput(),
         settings: @escaping () -> Settings = { SettingsStore.shared.settings },
-        screenPoint: @escaping (Double, Double) -> CGPoint = { Screens.point(x: $0, y: $1) },
+        screenPoint: @escaping (Double, Double) -> CGPoint = {
+            Screens.point(x: $0, y: $1, display: SettingsStore.shared.settings.mappedDisplay)
+        },
         now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
         doubleClickInterval: @escaping () -> TimeInterval = { NSEvent.doubleClickInterval }
     ) {
@@ -91,6 +144,7 @@ final class Pointer {
     func handle(_ report: PenReport) {
         guard report.inRange else {
             scrollFrom = nil
+            smoothed = nil
             return releaseAll()
         }
 
@@ -100,10 +154,11 @@ final class Pointer {
                 || (report.lowerButton && settings.lowerButton == action)
         }
 
-        var p = screenPoint(report.x, report.y)
+        let position = tabletPosition(of: report, settings: settings)
+        var p = screenPoint(position.x, position.y)
         // Physical pen position in millimetres; distances measured here do not
         // depend on the display layout.
-        let pen = CGPoint(x: report.x / Tablet.unitsPerMM, y: report.y / Tablet.unitsPerMM)
+        let pen = CGPoint(x: position.x / Tablet.unitsPerMM, y: position.y / Tablet.unitsPerMM)
         if held(.scroll) {
             // Hold the scroll button and drag the pen on the surface to pan: the
             // content follows the pen and the cursor stays where it was. Lifting
@@ -115,9 +170,11 @@ final class Pointer {
             }
             tipUsedForScroll = true
             if let from = scrollFrom {
-                let travel = lockedToAxis(
-                    CGPoint(x: pen.x - from.x, y: pen.y - from.y), enabled: settings.scrollAxisLock)
-                scroll(dx: travel.x * settings.scrollSpeedHorizontal, dy: travel.y * settings.scrollSpeed)
+                let travel = lockedToAxis(CGPoint(x: pen.x - from.x, y: pen.y - from.y), settings: settings)
+                let direction: CGFloat = settings.scrollInverted ? -1 : 1
+                scroll(
+                    dx: travel.x * settings.scrollSpeedHorizontal * direction,
+                    dy: travel.y * settings.scrollSpeed * direction)
             } else {
                 // A new touch starts a new scroll, free to pick its direction.
                 scrollRemainder = .zero
@@ -180,6 +237,26 @@ final class Pointer {
         }
     }
 
+    /// Where the pen is on the tablet, in tablet units, after the orientation
+    /// and smoothing settings.
+    private func tabletPosition(of report: PenReport, settings: Settings) -> CGPoint {
+        var position = CGPoint(x: report.x, y: report.y)
+        if settings.leftHanded {
+            // The tablet is turned half a turn, so both axes run the other way.
+            position = CGPoint(x: Tablet.maxX - position.x, y: Tablet.maxY - position.y)
+        }
+        if settings.smoothing > 0, let previous = smoothed {
+            // Move only part of the way to the new position each report, which
+            // averages out jitter and makes the cursor trail the pen a little.
+            let weight = 1 - min(settings.smoothing, 0.95)
+            position = CGPoint(
+                x: previous.x + (position.x - previous.x) * weight,
+                y: previous.y + (position.y - previous.y) * weight)
+        }
+        smoothed = position
+        return position
+    }
+
     /// Releases anything still held, e.g. when the pen leaves range or the tablet is unplugged.
     func releaseAll() {
         for i in buttons.indices where pressed[i] {
@@ -191,13 +268,13 @@ final class Pointer {
     /// With the lock on, holds pen travel back until the pen has moved far
     /// enough to show a direction, then lets through only that axis, starting
     /// with what was held back. The lock lasts until the tip lifts.
-    private func lockedToAxis(_ travel: CGPoint, enabled: Bool) -> CGPoint {
-        guard enabled else { return travel }
+    private func lockedToAxis(_ travel: CGPoint, settings: Settings) -> CGPoint {
+        guard settings.scrollAxisLock else { return travel }
         var travel = travel
         if scrollAxis == nil {
             scrollPending.x += travel.x
             scrollPending.y += travel.y
-            guard hypot(scrollPending.x, scrollPending.y) >= axisLockDistance else { return .zero }
+            guard hypot(scrollPending.x, scrollPending.y) >= settings.scrollAxisLockDistance else { return .zero }
             scrollAxis = abs(scrollPending.x) > abs(scrollPending.y) ? .horizontal : .vertical
             travel = scrollPending
         }

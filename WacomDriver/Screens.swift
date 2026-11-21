@@ -1,32 +1,61 @@
+import AppKit
 import CoreGraphics
 import Foundation
 
 /// Maps the full tablet surface onto the bounding box of all active displays.
 enum Screens {
-    private static var displays: [CGRect] = []
+    struct Display: Equatable {
+        /// Stable across reboots and reconnections, unlike the display number.
+        let id: String
+        let frame: CGRect
+    }
+
+    private static var displays: [Display] = []
     private static var refreshedAt = 0.0
 
-    private static func refreshIfStale() {
+    private static func refreshIfStale(force: Bool = false) {
         let now = ProcessInfo.processInfo.systemUptime
-        guard now - refreshedAt > 0.5 || displays.isEmpty else { return }
+        guard force || now - refreshedAt > 0.5 || displays.isEmpty else { return }
         refreshedAt = now
 
         var count: UInt32 = 0
         CGGetActiveDisplayList(0, nil, &count)
         var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
         CGGetActiveDisplayList(count, &ids, &count)
-        let rects = ids.prefix(Int(count)).map { CGDisplayBounds($0) }
-        guard !rects.isEmpty, rects != displays else { return }
+        let found = ids.prefix(Int(count)).map { Display(id: identifier(of: $0), frame: CGDisplayBounds($0)) }
+        guard !found.isEmpty, found != displays else { return }
 
-        displays = rects
-        let area = combinedArea(of: rects)
-        log("displays: \(rects.count), combined area \(Int(area.width))x\(Int(area.height))")
+        displays = found
+        let area = combinedArea(of: found.map(\.frame))
+        log("displays: \(found.count), combined area \(Int(area.width))x\(Int(area.height))")
     }
 
-    /// Where the tablet position lands on the currently connected displays.
-    static func point(x: Double, y: Double) -> CGPoint {
+    /// A display's identifier for the settings: its UUID.
+    static func identifier(of display: CGDirectDisplayID) -> String {
+        guard let uuid = CGDisplayCreateUUIDFromDisplayID(display)?.takeRetainedValue() else { return "\(display)" }
+        return CFUUIDCreateString(nil, uuid) as String
+    }
+
+    /// The displays connected now, in the system's order.
+    static func connected() -> [Display] {
+        refreshIfStale(force: true)
+        return displays
+    }
+
+    /// The mapping after `current` when cycling: all displays, then each one in turn.
+    static func mapping(after current: String?) -> String? {
+        let ids = connected().map(\.id)
+        guard ids.count > 1 else { return nil }
+        guard let current, let index = ids.firstIndex(of: current) else { return ids[0] }
+        return index + 1 < ids.count ? ids[index + 1] : nil
+    }
+
+    /// Where the tablet position lands on screen. `display` limits the mapping
+    /// to one display; nil, or a display that is not connected, uses all of them.
+    static func point(x: Double, y: Double, display: String? = nil) -> CGPoint {
         refreshIfStale()
-        return map(x: x, y: y, displays: displays)
+        let chosen = displays.filter { $0.id == display }
+        return map(x: x, y: y, displays: (chosen.isEmpty ? displays : chosen).map(\.frame))
     }
 
     static func combinedArea(of displays: [CGRect]) -> CGRect {

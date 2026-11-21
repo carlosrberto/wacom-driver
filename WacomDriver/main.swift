@@ -4,6 +4,8 @@
 //   WacomDriver                 run the driver with its menu bar item
 //   WacomDriver probe [secs]    print raw reports without posting any events
 //   WacomDriver --no-tablet     run the menu bar item and settings only
+//   WacomDriver start-at-login on|off|status
+//                               write or remove the launch agent, then exit
 
 import AppKit
 import CoreGraphics
@@ -13,8 +15,22 @@ import IOKit.hid
 let arguments = CommandLine.arguments.dropFirst()
 let probing = arguments.first == "probe"
 let useTablet = !arguments.contains("--no-tablet")
-let pointer = Pointer()
 let appDelegate = AppDelegate()
+// One output for both, so a modifier held with a tablet button also applies
+// to the pen's clicks.
+let systemOutput = SystemPointerOutput()
+let pointer = Pointer(output: systemOutput)
+let tabletButtons = TabletButtons(output: systemOutput) { action in
+    switch action {
+    case .openSettings:
+        appDelegate.openSettings()
+    case .nextDisplay:
+        let store = SettingsStore.shared
+        store.settings.mappedDisplay = Screens.mapping(after: store.settings.mappedDisplay)
+    default:
+        break
+    }
+}
 var lastProbeLine = ""
 
 func hex(_ b: UnsafeBufferPointer<UInt8>) -> String {
@@ -52,10 +68,15 @@ func reportReceived(_ bytes: UnsafeBufferPointer<UInt8>) {
         if let pen = PenReport(bytes) {
             line += "  | x=\(Int(pen.x)) y=\(Int(pen.y)) tip=\(pen.tip) "
                 + "lower=\(pen.lowerButton) upper=\(pen.upperButton) inRange=\(pen.inRange)"
+        } else if let pad = PadReport(bytes) {
+            let down = (0..<Tablet.buttonCount).filter { pad.buttons & (1 << $0) != 0 }.map { "\($0 + 1)" }
+            line += "  | tablet buttons down: \(down.isEmpty ? "none" : down.joined(separator: ", "))"
         }
         if line != lastProbeLine { print(line); lastProbeLine = line }
     } else if let pen = PenReport(bytes) {
         pointer.handle(pen)
+    } else if let pad = PadReport(bytes) {
+        tabletButtons.handle(pad.buttons)
     }
 }
 
@@ -84,6 +105,7 @@ func startTablet() {
         log("tablet removed")
         appDelegate.tabletConnected = false
         pointer.releaseAll()
+        tabletButtons.releaseAll()
     }, nil)
     IOHIDManagerRegisterInputReportCallback(manager, { _, _, _, _, _, report, length in
         reportReceived(UnsafeBufferPointer(start: report, count: length))
@@ -98,6 +120,37 @@ func startTablet() {
     }
 }
 
+/// `start-at-login on|off|status`: used by scripts/install.sh, so the launch
+/// agent has one author, the same code as the settings switch.
+func runStartAtLoginCommand(_ argument: String?) -> Never {
+    let item = LoginItem()
+    do {
+        switch argument {
+        case "on":
+            try item.enable()
+            print("Start at login is on: \(item.agentURL.path)")
+        case "off":
+            try item.disable()
+            print("Start at login is off")
+        case "status", nil:
+            if item.isEnabled {
+                print("on")
+            } else if let other = item.registeredExecutable {
+                print("on, for another copy: \(other)")
+            } else {
+                print("off")
+            }
+        default:
+            log("usage: WacomDriver start-at-login on|off|status")
+            exit(2)
+        }
+    } catch {
+        log("start-at-login: \(error.localizedDescription)")
+        exit(1)
+    }
+    exit(0)
+}
+
 /// Two copies would both move the cursor, and every click would happen twice.
 func anotherCopyIsRunning() -> Bool {
     guard let bundleID = Bundle.main.bundleIdentifier else { return false }
@@ -106,7 +159,9 @@ func anotherCopyIsRunning() -> Bool {
         .contains { $0.processIdentifier != me }
 }
 
-if probing {
+if arguments.first == "start-at-login" {
+    runStartAtLoginCommand(arguments.dropFirst().first)
+} else if probing {
     startTablet()
     let seconds = arguments.dropFirst().first.flatMap(Double.init) ?? 10
     log("probing for \(Int(seconds))s; move the pen over the tablet")

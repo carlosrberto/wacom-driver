@@ -7,15 +7,20 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		009F34C5B3A5CB8CA61C182A /* TabletButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B9A77B8FAE0AADD83429A56 /* TabletButtons.swift */; };
+		1892E33CE5D1BA4E8C36E037 /* TabletButtonsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1442BD3103ADF33EC6ADEE01 /* TabletButtonsTests.swift */; };
 		1F9A48393AA8E6D2432FFF12 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 551DCD1AC5D7401701612072 /* AppDelegate.swift */; };
 		2FCC1FC29F9922E537051F06 /* Screens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF277DC39FF0939C3CDBDB3 /* Screens.swift */; };
+		32BA3CE2C5914565F6C022A7 /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90393ED13E34C6E7D216849F /* LoginItem.swift */; };
 		33AE29ECB23B4934912EE7A5 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9CADFCA8264D620648F4807 /* Settings.swift */; };
 		342E83E8139E96BCBCFB2C32 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFBD22D88E28274A12DF8B2B /* main.swift */; };
+		3B727BD5F95BDC908EE84FCF /* TabletButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B9A77B8FAE0AADD83429A56 /* TabletButtons.swift */; };
 		49E83B8ED5F1C615C7964F74 /* TabletTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93CDB21007670E29152FF9D5 /* TabletTests.swift */; };
 		4A710983047386E2E4783887 /* Tablet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 800871A5413969DA6D3DC290 /* Tablet.swift */; };
 		55A13280FF10497B9AC09729 /* Tablet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 800871A5413969DA6D3DC290 /* Tablet.swift */; };
 		5F980F4F85AD05EAC26EF3AA /* PointerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAAC064433E01550A72794E9 /* PointerTests.swift */; };
 		77D81B16B84E2A5C45BC5EEF /* TabletIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5552B2E8C38D6E3238BACB52 /* TabletIcon.swift */; };
+		89A95CD8B061A8442C766E65 /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90393ED13E34C6E7D216849F /* LoginItem.swift */; };
 		991E4BE57EA653FA152FC589 /* Screens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF277DC39FF0939C3CDBDB3 /* Screens.swift */; };
 		AF0627BC2BE3DAD5ED352C2F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 428C0C5803DC5DF7B9097BF0 /* Assets.xcassets */; };
 		CEF98217BD728D3DC66E3E60 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4264C4285E61FA56845DD0 /* SettingsView.swift */; };
@@ -26,35 +31,76 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		076CCFFDE16AF6FC818AF448 /* install.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = install.sh; sourceTree = "<group>"; };
 		078EFAFA10EF0615C15FF637 /* test.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test.sh; sourceTree = "<group>"; };
 		0ED4A8B379C488497B4372C6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		0FF277DC39FF0939C3CDBDB3 /* Screens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screens.swift; sourceTree = "<group>"; };
+		1442BD3103ADF33EC6ADEE01 /* TabletButtonsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabletButtonsTests.swift; sourceTree = "<group>"; };
 		26D4F991812B1E67E02ABBBE /* Makefile */ = {isa = PBXFileReference; path = Makefile; sourceTree = "<group>"; };
+		27CC37F7767E87FD71265B96 /* 0001-a-user-space-app-not-a-driverkit-extension.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0001-a-user-space-app-not-a-driverkit-extension.md"; sourceTree = "<group>"; };
+		3F70AD5773146FD55493C62B /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		428C0C5803DC5DF7B9097BF0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4736EE91027896F92AD4E43D /* 0005-pen-distances-are-measured-in-millimetres-on-the-tablet.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0005-pen-distances-are-measured-in-millimetres-on-the-tablet.md"; sourceTree = "<group>"; };
 		509FDF22444A06C86FCA2A50 /* Pointer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pointer.swift; sourceTree = "<group>"; };
 		546430BDEF461B992A598FF7 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
 		551DCD1AC5D7401701612072 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		5552B2E8C38D6E3238BACB52 /* TabletIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabletIcon.swift; sourceTree = "<group>"; };
+		62F5E62CF71C4BE2A56771BB /* notarize.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = notarize.sh; sourceTree = "<group>"; };
+		644046A27EFA127039E48109 /* uninstall.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = uninstall.sh; sourceTree = "<group>"; };
 		65E3B0CF53666C6948E5E0B8 /* wacom-start.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "wacom-start.sh"; sourceTree = "<group>"; };
+		65FD53F908CA3DB4696CA066 /* 0007-scrolling-needs-the-scroll-button-and-the-tip-on-the-surface.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0007-scrolling-needs-the-scroll-button-and-the-tip-on-the-surface.md"; sourceTree = "<group>"; };
+		68C0BFB02197804C85683297 /* 0010-the-artwork-is-drawn-in-code.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0010-the-artwork-is-drawn-in-code.md"; sourceTree = "<group>"; };
 		6A5011CAB32DE819BD6AF7F5 /* WacomDriver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WacomDriver.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6B9A77B8FAE0AADD83429A56 /* TabletButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabletButtons.swift; sourceTree = "<group>"; };
 		6C317489B53BA226CCC88DF9 /* how-it-works.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "how-it-works.md"; sourceTree = "<group>"; };
 		79BA928C89AAD31409B54A51 /* wacom-stop.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "wacom-stop.sh"; sourceTree = "<group>"; };
 		800871A5413969DA6D3DC290 /* Tablet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tablet.swift; sourceTree = "<group>"; };
 		86BE0EFC1BD9CAA286699FC6 /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AGENTS.md; sourceTree = "<group>"; };
+		89BE7425244E7BED636CCDF2 /* bluetooth-support.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "bluetooth-support.md"; sourceTree = "<group>"; };
 		8F4264C4285E61FA56845DD0 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		8FC9C4415921A2120AC69DE8 /* 0003-one-tablet-used-as-a-mouse.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0003-one-tablet-used-as-a-mouse.md"; sourceTree = "<group>"; };
+		90393ED13E34C6E7D216849F /* LoginItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItem.swift; sourceTree = "<group>"; };
 		93CDB21007670E29152FF9D5 /* TabletTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabletTests.swift; sourceTree = "<group>"; };
+		93F78163AE5B218C0A4A9F9F /* 0013-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0013-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md"; sourceTree = "<group>"; };
+		9682727894D4F82AB2F3DB40 /* 0012-scrolling-locks-to-one-axis-as-an-option.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0012-scrolling-locks-to-one-axis-as-an-option.md"; sourceTree = "<group>"; };
+		99345F1AC6C13269F14B81E1 /* 0016-releases-are-notarized.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0016-releases-are-notarized.md"; sourceTree = "<group>"; };
+		9DA8D4CA5547C49EAE7BE79C /* 0006-a-click-is-told-from-a-drag-by-time-as-well-as-distance.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0006-a-click-is-told-from-a-drag-by-time-as-well-as-distance.md"; sourceTree = "<group>"; };
+		9FC176987A5B6C176067B853 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		A1147B3FFBBDE737F68D9B4E /* dmg-background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "dmg-background.png"; sourceTree = "<group>"; };
 		A3ED9584A24ED95F52549C1A /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
 		A404B7913BBCB4308D4C5CDC /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		AA034A9286CED06E6249CC50 /* signing-and-install.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "signing-and-install.md"; sourceTree = "<group>"; };
 		AC29868862685992153BEE4A /* build.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = build.sh; sourceTree = "<group>"; };
 		AFBD22D88E28274A12DF8B2B /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		B06532943EF6AFCC51134B28 /* 0002-swift-calling-iokit-and-coregraphics-directly.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0002-swift-calling-iokit-and-coregraphics-directly.md"; sourceTree = "<group>"; };
 		BAAC064433E01550A72794E9 /* PointerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointerTests.swift; sourceTree = "<group>"; };
+		C02B25E4949DC957E111DBFA /* 0017-a-double-click-holds-the-cursor-from-the-first-tap-to-the-end-of-the-second.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0017-a-double-click-holds-the-cursor-from-the-first-tap-to-the-end-of-the-second.md"; sourceTree = "<group>"; };
+		C5EED7A3DB74F3ABBBF9D1FE /* check-docs.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "check-docs.sh"; sourceTree = "<group>"; };
+		C8F7B471C63FF1D41F1C3CDD /* 0009-built-with-xcodegen-the-tests-are-not-hosted-in-the-app.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0009-built-with-xcodegen-the-tests-are-not-hosted-in-the-app.md"; sourceTree = "<group>"; };
+		C9A479B75977113858453F14 /* 0015-wacom-s-driver-is-disabled-not-uninstalled.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0015-wacom-s-driver-is-disabled-not-uninstalled.md"; sourceTree = "<group>"; };
 		CF9789A1568A5DB997F4E70D /* WacomDriverTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WacomDriverTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D602FC52C17367F2DA1D6894 /* 0014-a-launch-agent-starts-the-installed-copy-at-login.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0014-a-launch-agent-starts-the-installed-copy-at-login.md"; sourceTree = "<group>"; };
 		D9CADFCA8264D620648F4807 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		E0C4DE04766EEA3B043D77DD /* generate-dmg-background.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "generate-dmg-background.swift"; sourceTree = "<group>"; };
 		E1B27BC2F687417B5C00BEF8 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		E1DDABA7F39CA52609CEC493 /* changelog.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = changelog.sh; sourceTree = "<group>"; };
+		EF57914259ADC18A9E66CBE4 /* 0011-agents-md-for-the-current-state-records-for-the-reasons.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0011-agents-md-for-the-current-state-records-for-the-reasons.md"; sourceTree = "<group>"; };
 		F2A3BB57C2D8F8C4BC634185 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+		F684BE1C22C0281ECEC3604B /* 0008-a-menu-bar-app-with-settings-in-a-json-file.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0008-a-menu-bar-app-with-settings-in-a-json-file.md"; sourceTree = "<group>"; };
+		FB1106AEE50DF61DB01265C5 /* 0004-the-tablet-maps-absolutely-onto-all-connected-displays.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0004-the-tablet-maps-absolutely-onto-all-connected-displays.md"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		37F29F3C429375F72FAC22EA /* plans */ = {
+			isa = PBXGroup;
+			children = (
+				89BE7425244E7BED636CCDF2 /* bluetooth-support.md */,
+				9FC176987A5B6C176067B853 /* README.md */,
+				AA034A9286CED06E6249CC50 /* signing-and-install.md */,
+			);
+			path = plans;
+			sourceTree = "<group>";
+		};
 		397444371FEABEFF4113A79D /* generate-icon */ = {
 			isa = PBXGroup;
 			children = (
@@ -67,6 +113,7 @@
 			isa = PBXGroup;
 			children = (
 				BAAC064433E01550A72794E9 /* PointerTests.swift */,
+				1442BD3103ADF33EC6ADEE01 /* TabletButtonsTests.swift */,
 				93CDB21007670E29152FF9D5 /* TabletTests.swift */,
 			);
 			path = WacomDriverTests;
@@ -92,6 +139,8 @@
 			isa = PBXGroup;
 			children = (
 				6C317489B53BA226CCC88DF9 /* how-it-works.md */,
+				A29D39FB408FC663BFD910DA /* decisions */,
+				37F29F3C429375F72FAC22EA /* plans */,
 			);
 			path = docs;
 			sourceTree = "<group>";
@@ -100,12 +149,44 @@
 			isa = PBXGroup;
 			children = (
 				AC29868862685992153BEE4A /* build.sh */,
+				E1DDABA7F39CA52609CEC493 /* changelog.sh */,
+				C5EED7A3DB74F3ABBBF9D1FE /* check-docs.sh */,
+				A1147B3FFBBDE737F68D9B4E /* dmg-background.png */,
+				E0C4DE04766EEA3B043D77DD /* generate-dmg-background.swift */,
+				076CCFFDE16AF6FC818AF448 /* install.sh */,
+				62F5E62CF71C4BE2A56771BB /* notarize.sh */,
 				078EFAFA10EF0615C15FF637 /* test.sh */,
+				644046A27EFA127039E48109 /* uninstall.sh */,
 				65E3B0CF53666C6948E5E0B8 /* wacom-start.sh */,
 				79BA928C89AAD31409B54A51 /* wacom-stop.sh */,
 				397444371FEABEFF4113A79D /* generate-icon */,
 			);
 			path = scripts;
+			sourceTree = "<group>";
+		};
+		A29D39FB408FC663BFD910DA /* decisions */ = {
+			isa = PBXGroup;
+			children = (
+				27CC37F7767E87FD71265B96 /* 0001-a-user-space-app-not-a-driverkit-extension.md */,
+				B06532943EF6AFCC51134B28 /* 0002-swift-calling-iokit-and-coregraphics-directly.md */,
+				8FC9C4415921A2120AC69DE8 /* 0003-one-tablet-used-as-a-mouse.md */,
+				FB1106AEE50DF61DB01265C5 /* 0004-the-tablet-maps-absolutely-onto-all-connected-displays.md */,
+				4736EE91027896F92AD4E43D /* 0005-pen-distances-are-measured-in-millimetres-on-the-tablet.md */,
+				9DA8D4CA5547C49EAE7BE79C /* 0006-a-click-is-told-from-a-drag-by-time-as-well-as-distance.md */,
+				65FD53F908CA3DB4696CA066 /* 0007-scrolling-needs-the-scroll-button-and-the-tip-on-the-surface.md */,
+				F684BE1C22C0281ECEC3604B /* 0008-a-menu-bar-app-with-settings-in-a-json-file.md */,
+				C8F7B471C63FF1D41F1C3CDD /* 0009-built-with-xcodegen-the-tests-are-not-hosted-in-the-app.md */,
+				68C0BFB02197804C85683297 /* 0010-the-artwork-is-drawn-in-code.md */,
+				EF57914259ADC18A9E66CBE4 /* 0011-agents-md-for-the-current-state-records-for-the-reasons.md */,
+				9682727894D4F82AB2F3DB40 /* 0012-scrolling-locks-to-one-axis-as-an-option.md */,
+				93F78163AE5B218C0A4A9F9F /* 0013-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md */,
+				D602FC52C17367F2DA1D6894 /* 0014-a-launch-agent-starts-the-installed-copy-at-login.md */,
+				C9A479B75977113858453F14 /* 0015-wacom-s-driver-is-disabled-not-uninstalled.md */,
+				99345F1AC6C13269F14B81E1 /* 0016-releases-are-notarized.md */,
+				C02B25E4949DC957E111DBFA /* 0017-a-double-click-holds-the-cursor-from-the-first-tap-to-the-end-of-the-second.md */,
+				3F70AD5773146FD55493C62B /* README.md */,
+			);
+			path = decisions;
 			sourceTree = "<group>";
 		};
 		B6DC508CD8E31A1BAB0A740F /* WacomDriver */ = {
@@ -115,12 +196,14 @@
 				551DCD1AC5D7401701612072 /* AppDelegate.swift */,
 				428C0C5803DC5DF7B9097BF0 /* Assets.xcassets */,
 				0ED4A8B379C488497B4372C6 /* Info.plist */,
+				90393ED13E34C6E7D216849F /* LoginItem.swift */,
 				AFBD22D88E28274A12DF8B2B /* main.swift */,
 				509FDF22444A06C86FCA2A50 /* Pointer.swift */,
 				0FF277DC39FF0939C3CDBDB3 /* Screens.swift */,
 				D9CADFCA8264D620648F4807 /* Settings.swift */,
 				8F4264C4285E61FA56845DD0 /* SettingsView.swift */,
 				800871A5413969DA6D3DC290 /* Tablet.swift */,
+				6B9A77B8FAE0AADD83429A56 /* TabletButtons.swift */,
 				5552B2E8C38D6E3238BACB52 /* TabletIcon.swift */,
 			);
 			path = WacomDriver;
@@ -222,11 +305,13 @@
 			files = (
 				E4CA3EC2B706805850413579 /* AboutView.swift in Sources */,
 				1F9A48393AA8E6D2432FFF12 /* AppDelegate.swift in Sources */,
+				32BA3CE2C5914565F6C022A7 /* LoginItem.swift in Sources */,
 				D3CAD23114967874F35BE441 /* Pointer.swift in Sources */,
 				991E4BE57EA653FA152FC589 /* Screens.swift in Sources */,
 				FF01CB24F22A4195F08538F6 /* Settings.swift in Sources */,
 				CEF98217BD728D3DC66E3E60 /* SettingsView.swift in Sources */,
 				55A13280FF10497B9AC09729 /* Tablet.swift in Sources */,
+				009F34C5B3A5CB8CA61C182A /* TabletButtons.swift in Sources */,
 				77D81B16B84E2A5C45BC5EEF /* TabletIcon.swift in Sources */,
 				342E83E8139E96BCBCFB2C32 /* main.swift in Sources */,
 			);
@@ -236,11 +321,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				89A95CD8B061A8442C766E65 /* LoginItem.swift in Sources */,
 				DCFBBBE2EB615B4CDFE544AC /* Pointer.swift in Sources */,
 				5F980F4F85AD05EAC26EF3AA /* PointerTests.swift in Sources */,
 				2FCC1FC29F9922E537051F06 /* Screens.swift in Sources */,
 				33AE29ECB23B4934912EE7A5 /* Settings.swift in Sources */,
 				4A710983047386E2E4783887 /* Tablet.swift in Sources */,
+				3B727BD5F95BDC908EE84FCF /* TabletButtons.swift in Sources */,
+				1892E33CE5D1BA4E8C36E037 /* TabletButtonsTests.swift in Sources */,
 				49E83B8ED5F1C615C7964F74 /* TabletTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

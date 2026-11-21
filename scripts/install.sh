@@ -33,38 +33,10 @@ for wacom in com.wacom.wacomtablet Wacom_IOManager com.wacom.DataStoreMgr; do
 done
 scripts/wacom-stop.sh
 
-# Start at login, and again if it crashes. Quitting from the menu exits
-# cleanly, which launchd leaves alone until the next login.
-mkdir -p "$(dirname "$agent")" "$(dirname "$log")"
-cat > "$agent" <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>$label</string>
-    <key>ProgramArguments</key>
-    <array>
-        <string>$app/Contents/MacOS/WacomDriver</string>
-    </array>
-    <key>AssociatedBundleIdentifiers</key>
-    <string>$label</string>
-    <key>RunAtLoad</key>
-    <true/>
-    <key>KeepAlive</key>
-    <dict>
-        <key>SuccessfulExit</key>
-        <false/>
-    </dict>
-    <key>ProcessType</key>
-    <string>Interactive</string>
-    <key>LimitLoadToSessionType</key>
-    <string>Aqua</string>
-    <key>StandardErrorPath</key>
-    <string>$log</string>
-</dict>
-</plist>
-EOF
+# Start at login, and again if it crashes. The app writes its own launch
+# agent (the same code as the "Start at login" switch in its settings).
+mkdir -p "$(dirname "$log")"
+"$app/Contents/MacOS/WacomDriver" start-at-login on
 
 # launchd can still be tearing the old job down; give it a moment.
 for _ in 1 2 3 4 5; do

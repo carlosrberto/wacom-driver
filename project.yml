@@ -49,6 +49,8 @@ targets:
       - path: WacomDriver/Screens.swift
       - path: WacomDriver/Settings.swift
       - path: WacomDriver/Pointer.swift
+      - path: WacomDriver/TabletButtons.swift
+      - path: WacomDriver/LoginItem.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.wacom-driver.tests
