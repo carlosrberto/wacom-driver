@@ -72,3 +72,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0014](0014-a-launch-agent-starts-the-installed-copy-at-login.md) | A launch agent starts the installed copy at login |
 | [0015](0015-wacom-s-driver-is-disabled-not-uninstalled.md) | Wacom's driver is disabled, not uninstalled |
 | [0016](0016-releases-are-notarized.md) | Releases are notarized |
+| [0017](0017-a-double-click-holds-the-cursor-from-the-first-tap-to-the-end-of-the-second.md) | A double-click holds the cursor from the first tap to the end of the second |

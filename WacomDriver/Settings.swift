@@ -34,8 +34,11 @@ struct Settings: Codable, Equatable {
     /// the pen may move up to `tapSlop` instead.
     var tapTime = 0.15
     var tapSlop = 1.5
-    /// How close two taps must be to count as a double-click.
+    /// How close two quick taps must be to count as a double-click.
     var doubleClickSlop = 2.5
+    /// How soon after the first press a tap still counts as a quick double-tap.
+    /// Later than this, a tap has to come back to the same spot.
+    var doubleTapTime = 0.3
 
     init() {}
 
@@ -52,6 +55,7 @@ struct Settings: Codable, Equatable {
         tapTime = try c.decodeIfPresent(Double.self, forKey: .tapTime) ?? d.tapTime
         tapSlop = try c.decodeIfPresent(Double.self, forKey: .tapSlop) ?? d.tapSlop
         doubleClickSlop = try c.decodeIfPresent(Double.self, forKey: .doubleClickSlop) ?? d.doubleClickSlop
+        doubleTapTime = try c.decodeIfPresent(Double.self, forKey: .doubleTapTime) ?? d.doubleTapTime
     }
 }
 

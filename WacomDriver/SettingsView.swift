@@ -62,7 +62,13 @@ struct SettingsView: View {
                         SliderRow(
                             title: "Distance", value: $store.settings.doubleClickSlop,
                             range: 0.5...6, step: 0.1, format: "%.1f", unit: "mm",
-                            help: "How close two taps must be to count as a double-click.")
+                            help: "How close two quick taps must be to count as a double-click. Lower it if quick clicks on nearby items stick.")
+                        Divider()
+                        SliderRow(
+                            title: "Double-tap time", value: $store.settings.doubleTapTime,
+                            range: 0.1...0.5, step: 0.01, format: "%.2f", unit: "s",
+                            help: "How soon the second tap must follow the first to use that distance. "
+                                + "Later than this, it has to land back on the same spot.")
                     }
                 }
                 .frame(maxWidth: .infinity)

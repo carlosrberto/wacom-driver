@@ -144,6 +144,87 @@ final class PointerTests: XCTestCase {
         ])
     }
 
+    func testSecondClickOfADoubleClickDoesNotDragWhenItSlides() {
+        pen(10, 10, tip: true)
+        pen(10, 10)
+        clock += 0.2
+        pen(10.5, 10, tip: true)
+        clock += 0.3             // held past the quick-tap time
+        pen(12, 10, tip: true)   // slid 1.5 mm: a drag on a first click, not on a second
+        pen(12, 10)
+        XCTAssertFalse(recorder.mouseTypes.contains(.leftMouseDragged))
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseUp, at(10, 10), .left, clicks: 2))
+    }
+
+    func testSecondClickOfADoubleClickStillDragsOnALongStroke() {
+        pen(10, 10, tip: true)
+        pen(10, 10)
+        clock += 0.2
+        pen(10, 10, tip: true)
+        pen(13, 10, tip: true)   // 3 mm: beyond the double-click distance
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseDragged, at(13, 10), .left, clicks: 2))
+    }
+
+    func testCursorStaysPutBetweenTheTapsOfADoubleClick() {
+        pen(10, 10, tip: true)
+        pen(10, 10)
+        clock += 0.1
+        pen(10.5, 10.5)          // hovering, a little off
+        pen(11, 10)
+        XCTAssertEqual(recorder.events.count, 2, "only the click itself: no cursor movement")
+    }
+
+    func testCursorFollowsThePenAgainOnceTheDoubleClickTimeIsOver() {
+        pen(10, 10, tip: true)
+        pen(10, 10)
+        pen(10.5, 10.5)
+        clock += 0.6
+        pen(10.5, 10.5)
+        XCTAssertEqual(recorder.events.last, .mouse(.mouseMoved, at(10.5, 10.5), .left, clicks: 1))
+    }
+
+    func testCursorFollowsThePenAtOnceWhenItLeavesTheClick() {
+        pen(10, 10, tip: true)
+        pen(10, 10)
+        pen(14, 10)              // 4 mm away: not a double-click any more
+        XCTAssertEqual(recorder.events.last, .mouse(.mouseMoved, at(14, 10), .left, clicks: 1))
+    }
+
+    func testCursorIsNotHeldAfterADrag() {
+        pen(10, 10, tip: true)
+        pen(15, 10, tip: true)
+        pen(15, 10)
+        pen(15.5, 10)
+        XCTAssertEqual(recorder.events.last, .mouse(.mouseMoved, at(15.5, 10), .left, clicks: 1))
+    }
+
+    func testAClickOnANeighbouringTargetIsItsOwnClick() {
+        pen(10, 10, tip: true)
+        pen(10, 10)
+        clock += 0.4             // slower than a double-tap
+        pen(10, 11.5)            // the next row: the cursor follows at once
+        XCTAssertEqual(recorder.events.last, .mouse(.mouseMoved, at(10, 11.5), .left, clicks: 1))
+        pen(10, 11.5, tip: true)
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseDown, at(10, 11.5), .left, clicks: 1))
+    }
+
+    func testAnUnhurriedDoubleClickOnTheSameSpotStillCounts() {
+        pen(10, 10, tip: true)
+        pen(10, 10)
+        clock += 0.4
+        pen(10.5, 10, tip: true) // back on the same spot, within the drag threshold
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseDown, at(10, 10), .left, clicks: 2))
+    }
+
+    func testDoubleTapTimeFollowsTheSettings() {
+        settings.doubleTapTime = 0.15
+        pen(10, 10, tip: true)
+        pen(10, 10)
+        clock += 0.2             // a double-tap by default, too slow for 0.15 s
+        pen(10, 11.5, tip: true)
+        XCTAssertEqual(recorder.events.last, .mouse(.leftMouseDown, at(10, 11.5), .left, clicks: 1))
+    }
+
     func testSlowSecondClickIsASingleClick() {
         pen(10, 10, tip: true)
         pen(10, 10)

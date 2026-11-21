@@ -68,6 +68,9 @@ final class Pointer {
     /// Where the current press landed on the tablet, in millimetres.
     private var pressPen = CGPoint.zero
     private var holdingAtPress = false
+    /// After a click, the cursor stays on it while a second tap would still
+    /// make a double-click: the pen is close by and the time has not run out.
+    private var holdingAfterClick = false
     private var clickCount: Int64 = 1
     private var lastPressTime = 0.0
 
@@ -133,11 +136,25 @@ final class Pointer {
             // A tap is over quickly, so a press is given more room to slide while
             // it could still be one; a longer press only gets the small tolerance.
             let couldBeTap = now() - lastPressTime < settings.tapTime
-            let tolerance = couldBeTap ? max(settings.tapSlop, settings.clickSlop) : settings.clickSlop
+            var tolerance = couldBeTap ? max(settings.tapSlop, settings.clickSlop) : settings.clickSlop
+            // The second tap of a double-click lands harder and slides further.
+            // It already counts as landing on the first tap's spot, so it gets
+            // the same room before it turns into a drag, however long it lasts.
+            if clickCount > 1 { tolerance = max(tolerance, settings.doubleClickSlop) }
             if hypot(pen.x - pressPen.x, pen.y - pressPen.y) < tolerance {
                 p = pressPoint
             } else {
                 holdingAtPress = false
+            }
+        }
+
+        if holdingAfterClick && !pressed[0] {
+            // A hovering pen drifts. Following it between the two taps of a
+            // double-click would move the cursor off the target and back.
+            if couldContinueClick(at: pen, settings: settings) {
+                p = pressPoint
+            } else {
+                holdingAfterClick = false
             }
         }
 
@@ -146,9 +163,11 @@ final class Pointer {
         for i in buttons.indices where wanted[i] != pressed[i] {
             changed = true
             if i == 0 && wanted[i] {
-                p = registerPress(at: p, pen: pen, doubleClickSlop: settings.doubleClickSlop)
+                p = registerPress(at: p, pen: pen, settings: settings)
             }
             pressed[i] = wanted[i]
+            // A press that ended without becoming a drag was a click.
+            if i == 0 { holdingAfterClick = !wanted[i] && holdingAtPress }
             post(wanted[i] ? buttons[i].down : buttons[i].up, at: p, button: buttons[i])
         }
 
@@ -196,13 +215,29 @@ final class Pointer {
         output.scroll(dx: Int32(wholeX), dy: Int32(wholeY))
     }
 
-    private func registerPress(at p: CGPoint, pen: CGPoint, doubleClickSlop: Double) -> CGPoint {
-        let now = now()
-        let near = hypot(pen.x - pressPen.x, pen.y - pressPen.y) < doubleClickSlop
+    /// Whether a tap at `pen` right now would be the next click of a
+    /// double-click on the last press, rather than a click of its own.
+    ///
+    /// A real double-tap is quick. Within the double-tap time of the first
+    /// press, a tap anywhere inside the double-click distance continues the
+    /// click; after it, only a tap back on the same spot does. That keeps a
+    /// quick click on a neighbouring target, such as the next row of a table,
+    /// its own click.
+    private func couldContinueClick(at pen: CGPoint, settings: Settings) -> Bool {
+        let elapsed = now() - lastPressTime
+        let distance = hypot(pen.x - pressPen.x, pen.y - pressPen.y)
+        if elapsed < min(settings.doubleTapTime, doubleClickInterval()) {
+            return distance < settings.doubleClickSlop
+        }
+        // Slower than a double-tap: it has to come back to the same spot.
+        return elapsed < doubleClickInterval() && distance < min(settings.clickSlop, settings.doubleClickSlop)
+    }
+
+    private func registerPress(at p: CGPoint, pen: CGPoint, settings: Settings) -> CGPoint {
+        let isRepeat = couldContinueClick(at: pen, settings: settings)
         pressPen = pen
-        let isRepeat = near && now - lastPressTime < doubleClickInterval()
         clickCount = isRepeat ? clickCount + 1 : 1
-        lastPressTime = now
+        lastPressTime = now()
         // Land repeat clicks on the first click's spot so double-clicks register.
         if !isRepeat { pressPoint = p }
         holdingAtPress = true

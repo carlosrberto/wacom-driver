@@ -83,6 +83,8 @@ So a quick tap is forgiving, a fast long stroke starts dragging at once, and a d
 
 A second tap that lands within the *double-click distance* and the system's double-click time is posted at the first tap's position with a click count of two, so double-clicks register even when the two taps are a millimetre apart.
 
+A double-click holds the cursor from the first tap to the end of the second. A second tap continues a click when it is a quick double-tap (within the *double-tap time* of the first press, 0.3 s by default, anywhere inside the double-click distance) or an unhurried one back on the same spot (inside the system's double-click time and the drag threshold). Anything else is a click of its own, so a quick click on the next row of a table is not mistaken for a double-click on the first. After a click the cursor stays on it for as long as a tap would still continue it, because a hovering pen drifts and would carry the cursor off the target. While the second tap is down it may slide up to the double-click distance, for any length of time, before it turns into a drag: a second tap lands harder than a first.
+
 ### Scrolling
 
 While a pen button assigned to scrolling is held and the tip is on the surface, pen movement becomes pixel-precise scroll events and the cursor stays where it was. Lifting the tip pauses scrolling, so the pen can be repositioned like lifting a mouse. Touching the tip down for a scroll never clicks, including when the button is released before the tip.
