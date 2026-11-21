@@ -33,8 +33,10 @@ let tabletButtons = TabletButtons(output: systemOutput) { action in
 }
 var lastProbeLine = ""
 
+/// The whole report: a Bluetooth report is longer than a USB one and its
+/// layout is not known yet, so nothing is cut off.
 func hex(_ b: UnsafeBufferPointer<UInt8>) -> String {
-    b.prefix(48).map { String(format: "%02x", $0) }.joined(separator: " ")
+    "[\(b.count)] " + b.map { String(format: "%02x", $0) }.joined(separator: " ")
 }
 
 func deviceAttached(_ device: IOHIDDevice) {
