@@ -24,7 +24,6 @@ Connecting or disconnecting a display is picked up within half a second, with no
 - **Bluetooth:** USB only.
 - **Other tablets:** only the Intuos BT S (USB ID `056a:0376`) is matched. See [Other tablets](#other-tablets).
 - **Mouse mode:** positioning is absolute; there is no relative mode.
-- **Start at login:** not yet. For now you start it by hand.
 
 ## Requirements
 
@@ -47,13 +46,27 @@ On the first run macOS asks for **Accessibility** permission, and possibly **Inp
 
 A tablet-and-pen icon appears in the menu bar, dimmed while the tablet is unplugged. Its menu has **Settings…**, **About** and **Quit**; Ctrl-C in the terminal also quits.
 
+### Installing it
+
+`make run` is for trying the driver. To keep it:
+
+```sh
+make install
+```
+
+This builds a release, copies it to `/Applications/Wacom Driver.app`, sets it to start at login and to restart if it ever crashes, and switches Wacom's driver off so it stays off after a reboot. The installed app needs its own Accessibility permission: allow **Wacom Driver** under System Settings → Privacy & Security → Accessibility. If the pen still does not respond afterwards, run `make stop` and then `make start`.
+
+`make uninstall` reverses all of it and switches Wacom's driver back on. Nothing of Wacom's is ever removed.
+
+With a code signing identity in `Makefile.local` (see `Makefile.local.example`), macOS remembers the permission across reinstalls. Without one the app still works, but you approve it again after each `make install`.
+
 ### Prebuilt downloads
 
-[Releases](https://github.com/carlosrberto/wacom-driver/releases) carry a zip and a DMG of the app. They are not notarized by Apple yet, so macOS blocks the first launch: open the app once, then allow it under System Settings → Privacy & Security → **Open Anyway**. The app then needs Accessibility permission of its own, and you still have to stop Wacom's driver yourself (`scripts/wacom-stop.sh` from this repository).
+[Releases](https://github.com/carlosrberto/wacom-driver/releases) carry a zip and a DMG of the app. They are not notarized by Apple yet, so macOS blocks the first launch: open the app once, then allow it under System Settings → Privacy & Security → **Open Anyway**. The app then needs Accessibility permission of its own, and you still have to stop Wacom's driver yourself (`scripts/wacom-stop.sh` from this repository). A downloaded copy does not start at login by itself; `make install` sets that up.
 
 ### Going back
 
-To go back to Wacom's driver, run `make wacom-start`. Nothing of Wacom's is uninstalled or changed; its driver also returns by itself at the next login.
+After `make run`, `make wacom-start` brings Wacom's driver back, and it also returns by itself at the next login. After `make install`, use `make uninstall`.
 
 ## Settings
 
@@ -77,7 +90,7 @@ Settings are stored in `~/Library/Application Support/WacomDriver/settings.json`
 
 **The cursor does not move.** Check that the terminal has Accessibility permission (System Settings → Privacy & Security), and that Wacom's driver is not running (`make wacom-stop`).
 
-**Every click happens twice.** Two copies of the driver are running. Quit one from its menu bar icon.
+**Every click happens twice.** Wacom's driver is running alongside this one; run `make wacom-stop`, or `make install` again if a Wacom update switched it back on. Two copies of this driver cannot run together: a second one exits at once.
 
 **Is the tablet sending anything?** `make probe` prints the raw reports and the parsed pen state for 10 seconds without posting any events. It works even while Wacom's driver is running.
 

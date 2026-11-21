@@ -68,3 +68,6 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0010](0010-the-artwork-is-drawn-in-code.md) | The artwork is drawn in code |
 | [0011](0011-agents-md-for-the-current-state-records-for-the-reasons.md) | AGENTS.md for the current state, records for the reasons |
 | [0012](0012-scrolling-locks-to-one-axis-as-an-option.md) | Scrolling locks to one axis, as an option |
+| [0013](0013-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md) | Releases are signed with a Developer ID that stays out of the repository |
+| [0014](0014-a-launch-agent-starts-the-installed-copy-at-login.md) | A launch agent starts the installed copy at login |
+| [0015](0015-wacom-s-driver-is-disabled-not-uninstalled.md) | Wacom's driver is disabled, not uninstalled |

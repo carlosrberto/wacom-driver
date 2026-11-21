@@ -98,12 +98,23 @@ func startTablet() {
     }
 }
 
+/// Two copies would both move the cursor, and every click would happen twice.
+func anotherCopyIsRunning() -> Bool {
+    guard let bundleID = Bundle.main.bundleIdentifier else { return false }
+    let me = ProcessInfo.processInfo.processIdentifier
+    return NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+        .contains { $0.processIdentifier != me }
+}
+
 if probing {
     startTablet()
     let seconds = arguments.dropFirst().first.flatMap(Double.init) ?? 10
     log("probing for \(Int(seconds))s; move the pen over the tablet")
     DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { exit(0) }
     CFRunLoopRun()
+} else if useTablet && anotherCopyIsRunning() {
+    // Exit cleanly, so launchd does not start this copy again.
+    log("WacomDriver is already running; not starting a second copy")
 } else {
     if useTablet { startTablet() }
     log("WacomDriver running; settings are in the menu bar")

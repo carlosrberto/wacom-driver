@@ -4,3 +4,10 @@
 # make release / make undo-release run $(GH). The default is plain gh, with
 # its active account. To release from another account, use its token:
 # GH = GH_TOKEN=$$(gh auth token --user <account>) gh
+
+# Code signing for release builds (make install, make dist, make prepare).
+# Without these, a release is signed ad hoc: it runs, but macOS forgets its
+# Accessibility permission at every reinstall, and downloads show a warning.
+# `security find-identity -v -p codesigning` lists the identities you have.
+# SIGN_IDENTITY = Developer ID Application: Your Name (TEAMID1234)
+# TEAM_ID = TEAMID1234

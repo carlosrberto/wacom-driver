@@ -11,4 +11,4 @@ Work that's been designed but not finished yet. Each plan says what to build, in
 | Plan | Status |
 |---|---|
 | [Bluetooth support](bluetooth-support.md) | blocked: needs a capture of the tablet's Bluetooth reports |
-| [Signing, install and start at login](signing-and-install.md) | blocked: Apple Developer enrollment |
+| [Signing, install and start at login](signing-and-install.md) | in progress |

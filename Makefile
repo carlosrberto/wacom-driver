@@ -18,6 +18,12 @@
 # AFTER EDITING project.yml, or adding or removing .swift files:
 #   make generate       Regenerate the Xcode project
 #
+# INSTALLING (on your own Mac):
+#   make install        Build a signed release, copy it to /Applications, start
+#                       it at login, and switch Wacom's driver off for good
+#   make uninstall      Reverse all of that
+#   make start / stop   Start or stop the installed copy
+#
 # WACOM'S OFFICIAL DRIVER (the two cannot run at the same time):
 #   make wacom-stop     Stop it for this login session
 #   make wacom-start    Start it again
@@ -79,6 +85,17 @@ endef
 #   GH = GH_TOKEN=$$(gh auth token --user <account>) gh
 GH ?= gh
 
+# Code signing for release builds, from Makefile.local. Without SIGN_IDENTITY a
+# release is signed ad hoc, like a debug build. With it, the release is signed
+# with that identity, a secure timestamp and the hardened runtime, which is
+# what notarization requires. Debug builds stay ad hoc: `make run` borrows the
+# terminal's permissions, so they need no identity of their own.
+SIGN_ARGS = $(if $(SIGN_IDENTITY),CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)" DEVELOPMENT_TEAM="$(TEAM_ID)" ENABLE_HARDENED_RUNTIME=YES OTHER_CODE_SIGN_FLAGS=--timestamp)
+
+# The installed copy's launch agent (scripts/install.sh).
+AGENT_LABEL = com.carlosroberto.wacom-driver
+AGENT = gui/$(shell id -u)/$(AGENT_LABEL)
+
 # --- Build ---
 
 generate: ## Generate the Xcode project from project.yml
@@ -91,7 +108,7 @@ build: ## Build debug version (short report; VERBOSE=1 for xcodebuild's output)
 	@scripts/build.sh Debug
 
 build-release: ## Build universal release (ARM + Intel; short report, VERBOSE=1 for xcodebuild's output)
-	@scripts/build.sh Release ARCHS="arm64 x86_64"
+	@scripts/build.sh Release ARCHS="arm64 x86_64" $(SIGN_ARGS)
 
 clean: ## Quit a running build and delete this checkout's DerivedData
 	@pkill -x $(APP_NAME) 2>/dev/null || true
@@ -115,9 +132,13 @@ open: ## Open project in Xcode
 # Started as a child of the terminal, so macOS applies the terminal's
 # Accessibility permission and an ad hoc signed build needs no grant of its own.
 # Quits a running copy first: two drivers would post every click twice.
+# An installed copy is stopped for the duration and started again afterwards
+# (the trap also runs on Ctrl-C).
 run: build wacom-stop ## Stop Wacom's driver, build, and run ours (logs visible in terminal)
 	@$(call find_app,Debug); \
+	launchctl kill TERM $(AGENT) 2>/dev/null; \
 	pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
+	trap 'launchctl kickstart $(AGENT) 2>/dev/null && echo "Started the installed copy again" || true' EXIT; \
 	"$$APP/Contents/MacOS/$(APP_NAME)"
 
 probe: build ## Print the tablet's raw reports for 10 seconds, posting no events
@@ -132,6 +153,20 @@ icon: ## Regenerate the app icon from WacomDriver/TabletIcon.swift
 	swiftc -O -o build/generate-icon WacomDriver/TabletIcon.swift scripts/generate-icon/main.swift
 	build/generate-icon WacomDriver/Assets.xcassets/AppIcon.appiconset
 	@echo "Icon updated. Rebuild to see changes."
+
+# --- Install ---
+
+install: build-release ## Build a release, install it in /Applications, start it at login, switch Wacom's driver off
+	@$(call find_app,Release); scripts/install.sh "$$APP"
+
+uninstall: ## Remove the installed app and its launch agent, switch Wacom's driver back on
+	@scripts/uninstall.sh
+
+start: ## Start the installed copy (it also starts at login)
+	@launchctl kickstart $(AGENT) && echo "Started"
+
+stop: ## Stop the installed copy until the next login or make start
+	@launchctl kill TERM $(AGENT) && echo "Stopped"
 
 # --- Wacom's official driver ---
 
@@ -294,5 +329,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(firstword $(MAKEFILE_LIST)) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: dist dmg package-zip package-dmg dmg-background release-notes prepare release undo-release decision check-docs icon generate build build-release clean clean-build test open run probe wacom-stop wacom-start bump-patch bump-minor bump-major version setup hooks help
+.PHONY: install uninstall start stop dist dmg package-zip package-dmg dmg-background release-notes prepare release undo-release decision check-docs icon generate build build-release clean clean-build test open run probe wacom-stop wacom-start bump-patch bump-minor bump-major version setup hooks help
 .DEFAULT_GOAL := help
