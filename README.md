@@ -6,7 +6,9 @@ It is one lightweight menu bar app. It starts instantly, picks the tablet up the
 
 This is a personal project, built for one tablet and one way of using it. It is published in case it is useful to someone else. It is not affiliated with or endorsed by Wacom.
 
-![The settings window, on its Pen tab](docs/screenshots/settings.png)
+![The settings window, on its Pen tab](docs/screenshots/settings-pen.png)
+
+More in [Screenshots](docs/screenshots.md).
 
 ## What it does
 
@@ -85,7 +87,7 @@ While Wacom's driver is stopped or disabled, **Wacom Center stops responding** w
 
 ## Settings
 
-Choose **Settings…** from the menu bar item. Changes apply immediately. The window has three tabs, and a **Start at login** switch that works in an installed copy.
+Choose **Settings…** from the menu bar item. Changes apply immediately. The window has three tabs, shown in [Screenshots](docs/screenshots.md), and a **Start at login** switch that works in an installed copy.
 
 **Pen**
 
@@ -153,7 +155,7 @@ The pen logic (clicks, drags, scrolling, screen mapping, report parsing) is cove
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org); `make hooks` installs a hook that checks the message, and one that runs the tests before a push.
 
-More detail: [How it works](docs/how-it-works.md) for the design, [decision records](docs/decisions/README.md) for the reasons behind it, and [plans](docs/plans/README.md) for work that is designed but not built, such as Bluetooth support.
+More detail: [Screenshots](docs/screenshots.md), [How it works](docs/how-it-works.md) for the design, [decision records](docs/decisions/README.md) for the reasons behind it, and [plans](docs/plans/README.md) for work that is designed but not built, such as Bluetooth support.
 
 ## License
 
