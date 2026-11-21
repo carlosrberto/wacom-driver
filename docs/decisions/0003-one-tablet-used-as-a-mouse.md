@@ -28,4 +28,4 @@ tablet are ignored. Everything specific to the tablet is in `Tablet.swift`.
 - Another tablet needs new values in `Tablet.swift` and possibly a new
   report decoder. The README says so.
 - Bluetooth is a second product ID and report format for the same tablet;
-  see the [plan](../plans/bluetooth-support.md).
+  see *Bluetooth* in [how it works](../how-it-works.md#bluetooth).

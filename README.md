@@ -25,7 +25,7 @@ Connecting or disconnecting a display is picked up within half a second, with no
 ## What it does not do
 
 - **Drawing features:** no pressure, tilt or eraser. Apps see an ordinary mouse.
-- **Bluetooth:** USB only.
+- **Bluetooth:** USB only. What is known about the tablet over Bluetooth is in [how it works](docs/how-it-works.md#bluetooth).
 - **Other tablets:** only the Intuos BT S (USB ID `056a:0376`) is matched. See [Other tablets](#other-tablets).
 - **Mouse mode:** positioning is absolute; there is no relative mode.
 - **A chosen tablet area:** the whole tablet always maps onto the display, or displays, you pick.
@@ -155,7 +155,7 @@ The pen logic (clicks, drags, scrolling, screen mapping, report parsing) is cove
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org); `make hooks` installs a hook that checks the message, and one that runs the tests before a push.
 
-More detail: [Screenshots](docs/screenshots.md), [How it works](docs/how-it-works.md) for the design, [decision records](docs/decisions/README.md) for the reasons behind it, and [plans](docs/plans/README.md) for work that is designed but not built, such as Bluetooth support.
+More detail: [Screenshots](docs/screenshots.md), [How it works](docs/how-it-works.md) for the design, [decision records](docs/decisions/README.md) for the reasons behind it, and [plans](docs/plans/README.md) for work that is designed but not finished.
 
 ## License
 

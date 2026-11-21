@@ -58,6 +58,16 @@ The coordinates are in hundredths of a millimetre, which matches the 152 × 95 m
 
 The four buttons on the tablet arrive in a separate report (ID `0x11`): byte 1 has one bit per button, set while it is down. `PadReport` decodes it and `TabletButtons` runs the action assigned to each button. Which bit is which button, left to right, is taken from the descriptor and has not been checked against real presses; `make probe` prints the buttons that are down.
 
+### The status report
+
+About once a second the tablet also sends a status report (ID `0x13`), over USB too. Read from the descriptor, and not yet checked against a known battery level: the low seven bits of byte 1 are the battery level in percent, and the top bit is set while it is charging. `13 5a …` and `13 da …` are both 90%, the second while charging. The driver does not use this report.
+
+### Bluetooth
+
+Not supported. Over Bluetooth the tablet keeps the vendor ID `0x056a` and takes product ID `0x0377` (USB is `0x0376`), and macOS exposes it through the same `IOHIDManager`, so only the report decoding would differ: the pen report has another layout, said by the Linux kernel's Wacom driver to carry several pen samples per report together with the buttons and the battery level. None of that has been seen from this tablet. A plan for it was dropped in November 2026, when the owner's tablet would not run from its battery; `git log -- docs/plans/bluetooth-support.md` has it.
+
+`make probe` listens to any Wacom device and prints each report in full, with the product ID and transport, so a capture over Bluetooth is the place to start.
+
 ### Android mode
 
 Holding the two outer tablet buttons for a few seconds switches the tablet to Android mode. It then re-enumerates with vendor ID `0x2d1f` and presents itself as a generic HID pen, which macOS handles by itself on a single display with a reduced active area. Neither this driver nor Wacom's matches that ID. The same hold switches it back.

@@ -46,4 +46,4 @@ This changes the part of 0003 about the buttons; the rest of it stands.
 - A shortcut is sent as its key code, so it follows the key's position,
   not its letter, on another keyboard layout.
 - Over Bluetooth the buttons arrive in a different report
-  ([plan](../plans/bluetooth-support.md)).
+  ([how it works](../how-it-works.md#bluetooth)).

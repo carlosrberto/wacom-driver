@@ -11,7 +11,7 @@ This file says how the code is **now** and the rules to follow. The reasons live
 ## Docs
 
 - **A significant change comes with a decision record in the same commit**: a platform requirement, a dependency, a persistence format, a behaviour the owner asked for, a cross-cutting pattern. `make decision TITLE="…"` creates it and its index row. An accepted record is never edited; a change of mind is a new record that supersedes it ([0011](docs/decisions/0011-agents-md-for-the-current-state-records-for-the-reasons.md)).
-- **Plans** (`docs/plans/`) hold designed but unfinished work, each with a `**Status:**` line (`proposed`, `in progress`, `blocked`) and a row in `docs/plans/README.md`. A finished plan is deleted; its decisions move into records. Current: [Bluetooth support](docs/plans/bluetooth-support.md), [signing, install and start at login](docs/plans/signing-and-install.md).
+- **Plans** (`docs/plans/`) hold designed but unfinished work, each with a `**Status:**` line (`proposed`, `in progress`, `blocked`) and a row in `docs/plans/README.md`. A finished plan is deleted; its decisions move into records. Current: [signing, install and start at login](docs/plans/signing-and-install.md).
 - `make check-docs` (also run by `make test`) checks both.
 
 ## Commands
