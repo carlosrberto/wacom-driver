@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-23
+
+### Bug Fixes
+
+- **pointer:** stop a released modifier key from sticking to clicks
+
+### Internal improvements
+
+- **plans:** drop the bluetooth plan
+- **tablet:** print whole reports in the probe
+- give the screenshots an edge and a small shadow
+- add a screenshots page for the three settings tabs
+- add a screenshot and put the download first in the readme
+
 ## [0.1.0] - 2026-11-21
 
 ### Features
