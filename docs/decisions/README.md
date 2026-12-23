@@ -76,3 +76,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0018](0018-the-tablet-s-buttons-run-actions-chosen-in-the-settings.md) | The tablet's buttons run actions chosen in the settings |
 | [0019](0019-one-display-left-handed-use-smoothing-and-scroll-direction-are-options.md) | One display, left-handed use, smoothing and scroll direction are options |
 | [0020](0020-the-app-writes-its-own-launch-agent.md) | The app writes its own launch agent |
+| [0021](0021-modifier-keys-on-posted-events-are-followed-from-the-keyboard.md) | Modifier keys on posted events are followed from the keyboard |

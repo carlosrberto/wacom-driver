@@ -18,6 +18,49 @@ protocol PointerOutput: AnyObject {
 final class SystemPointerOutput: PointerOutput {
     private let source = CGEventSource(stateID: .hidSystemState)
     private var heldModifiers: CGEventFlags = []
+    /// The modifier keys down on the keyboard, followed from the keyboard's
+    /// own events. Never read from the system's modifier state: an event
+    /// posted here writes its flags into that state, so one event carrying a
+    /// key that was just released would keep the key down for good.
+    private var keyboardModifiers: CGEventFlags = []
+    private var keyboardMonitors: [Any] = []
+
+    static let modifierKeys: CGEventFlags = [
+        .maskCommand, .maskShift, .maskAlternate, .maskControl, .maskSecondaryFn, .maskAlphaShift,
+    ]
+
+    /// An event's flags with its modifier keys replaced by the ones given.
+    static func flags(_ flags: CGEventFlags, withModifiers modifiers: CGEventFlags) -> CGEventFlags {
+        flags.subtracting(modifierKeys).union(modifiers.intersection(modifierKeys))
+    }
+
+    /// The modifier keys of a keyboard event to follow, or nil for an event
+    /// that some program posted: only real key presses count.
+    static func keyboardModifiers(of event: CGEvent) -> CGEventFlags? {
+        guard event.getIntegerValueField(.eventSourceUnixProcessID) == 0 else { return nil }
+        return event.flags.intersection(modifierKeys)
+    }
+
+    /// Starts following the keyboard's modifier keys, so that a click with
+    /// Command or Shift held is a Command-click or a Shift-click.
+    func followKeyboard() {
+        guard keyboardMonitors.isEmpty else { return }
+        let follow: (NSEvent) -> Void = { [weak self] event in
+            guard let cgEvent = event.cgEvent,
+                  let modifiers = Self.keyboardModifiers(of: cgEvent) else { return }
+            self?.keyboardModifiers = modifiers
+        }
+        if let monitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: follow) {
+            keyboardMonitors.append(monitor)
+        }
+        // The global monitor is not told about events sent to this app.
+        if let monitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged, handler: { event in
+            follow(event)
+            return event
+        }) {
+            keyboardMonitors.append(monitor)
+        }
+    }
 
     func mouse(_ type: CGEventType, at point: CGPoint, button: CGMouseButton, clickCount: Int64, delta: CGPoint) {
         guard let event = CGEvent(
@@ -26,7 +69,7 @@ final class SystemPointerOutput: PointerOutput {
         event.setIntegerValueField(.mouseEventClickState, value: clickCount)
         event.setIntegerValueField(.mouseEventDeltaX, value: Int64(delta.x))
         event.setIntegerValueField(.mouseEventDeltaY, value: Int64(delta.y))
-        event.flags.insert(heldModifiers)
+        event.flags = Self.flags(event.flags, withModifiers: keyboardModifiers.union(heldModifiers))
         event.post(tap: .cghidEventTap)
     }
 
@@ -35,7 +78,7 @@ final class SystemPointerOutput: PointerOutput {
         guard let event = CGEvent(
             scrollWheelEvent2Source: source, units: .pixel, wheelCount: 2,
             wheel1: dy, wheel2: dx, wheel3: 0) else { return }
-        event.flags.insert(heldModifiers)
+        event.flags = Self.flags(event.flags, withModifiers: keyboardModifiers.union(heldModifiers))
         event.post(tap: .cghidEventTap)
     }
 

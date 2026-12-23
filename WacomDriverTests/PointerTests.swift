@@ -431,3 +431,25 @@ final class PointerTests: XCTestCase {
         XCTAssertEqual(recorder.events.last, .mouse(.leftMouseUp, at(10, 10), .left, clicks: 1))
     }
 }
+
+/// The modifier keys put on posted events. They come from the keyboard's own
+/// events, never from the system's modifier state, which posted events write.
+final class ModifierFlagsTests: XCTestCase {
+    private let nonCoalesced = CGEventFlags(rawValue: 0x100)
+
+    func testAnEventKeepsOnlyTheModifiersGiven() {
+        let stale: CGEventFlags = [.maskCommand, nonCoalesced]
+        XCTAssertEqual(SystemPointerOutput.flags(stale, withModifiers: []), nonCoalesced)
+        XCTAssertEqual(
+            SystemPointerOutput.flags(stale, withModifiers: [.maskShift]), [.maskShift, nonCoalesced])
+    }
+
+    func testOnlyRealKeyPressesAreFollowed() throws {
+        let event = try XCTUnwrap(CGEvent(keyboardEventSource: nil, virtualKey: 55, keyDown: true))
+        event.flags = [.maskCommand, nonCoalesced]
+        event.setIntegerValueField(.eventSourceUnixProcessID, value: 0)
+        XCTAssertEqual(SystemPointerOutput.keyboardModifiers(of: event), [.maskCommand])
+        event.setIntegerValueField(.eventSourceUnixProcessID, value: 1234)
+        XCTAssertNil(SystemPointerOutput.keyboardModifiers(of: event))
+    }
+}

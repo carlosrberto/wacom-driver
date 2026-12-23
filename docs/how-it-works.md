@@ -103,6 +103,10 @@ While a pen button assigned to scrolling is held and the tip is on the surface, 
 
 With *Lock to one direction* on, the default, each scroll keeps to one axis. The driver holds the first millimetre of pen travel back, picks the axis the pen moved further along, sends the held-back travel on that axis and ignores the other one until the tip lifts.
 
+## Modifier keys
+
+A click with Command or Shift held on the keyboard is a Command-click or a Shift-click. The driver follows those keys from the keyboard's own events and sets them on every event it posts. It does not ask macOS which keys are held: an event the driver posts writes its modifier flags into that answer, so a click that carried Command just as the key was released would keep Command held for every click after it.
+
 ## Permissions
 
 Posting mouse events requires the **Accessibility** permission, and reading a HID device can require **Input Monitoring**. macOS ties both to the code signature of the app that asks. Started from a terminal, as `make run` does, the driver runs under the terminal's permission.

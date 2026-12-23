@@ -19,6 +19,7 @@ let appDelegate = AppDelegate()
 // One output for both, so a modifier held with a tablet button also applies
 // to the pen's clicks.
 let systemOutput = SystemPointerOutput()
+if !probing { systemOutput.followKeyboard() }
 let pointer = Pointer(output: systemOutput)
 let tabletButtons = TabletButtons(output: systemOutput) { action in
     switch action {
