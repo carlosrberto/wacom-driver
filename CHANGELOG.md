@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.2] - 2026-12-24
+
+### Bug Fixes
+
+- **app:** make the menu bar icon respond to clicks again
+
 ## [0.1.1] - 2026-12-23
 
 ### Bug Fixes
