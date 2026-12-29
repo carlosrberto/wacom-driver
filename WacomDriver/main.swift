@@ -178,8 +178,8 @@ if arguments.first == "start-at-login" {
     let app = NSApplication.shared
     app.setActivationPolicy(.accessory)
     app.delegate = appDelegate
-    // After the application object exists: asked for before it, the monitors
-    // leave the menu bar item deaf to clicks.
-    systemOutput.followKeyboard()
+    if !systemOutput.followKeyboard() {
+        log("the keyboard's modifier keys can't be followed yet; trying again at the next click")
+    }
     app.run()
 }

@@ -77,3 +77,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0019](0019-one-display-left-handed-use-smoothing-and-scroll-direction-are-options.md) | One display, left-handed use, smoothing and scroll direction are options |
 | [0020](0020-the-app-writes-its-own-launch-agent.md) | The app writes its own launch agent |
 | [0021](0021-modifier-keys-on-posted-events-are-followed-from-the-keyboard.md) | Modifier keys on posted events are followed from the keyboard |
+| [0022](0022-modifier-keys-are-followed-with-an-event-tap.md) | Modifier keys are followed with an event tap |

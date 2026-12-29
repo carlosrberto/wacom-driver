@@ -23,7 +23,7 @@ final class SystemPointerOutput: PointerOutput {
     /// posted here writes its flags into that state, so one event carrying a
     /// key that was just released would keep the key down for good.
     private var keyboardModifiers: CGEventFlags = []
-    private var keyboardMonitors: [Any] = []
+    private var keyboardTap: CFMachPort?
 
     static let modifierKeys: CGEventFlags = [
         .maskCommand, .maskShift, .maskAlternate, .maskControl, .maskSecondaryFn, .maskAlphaShift,
@@ -42,23 +42,37 @@ final class SystemPointerOutput: PointerOutput {
     }
 
     /// Starts following the keyboard's modifier keys, so that a click with
-    /// Command or Shift held is a Command-click or a Shift-click.
-    func followKeyboard() {
-        guard keyboardMonitors.isEmpty else { return }
-        let follow: (NSEvent) -> Void = { [weak self] event in
-            guard let cgEvent = event.cgEvent,
-                  let modifiers = Self.keyboardModifiers(of: cgEvent) else { return }
-            self?.keyboardModifiers = modifiers
-        }
-        if let monitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: follow) {
-            keyboardMonitors.append(monitor)
-        }
-        // The global monitor is not told about events sent to this app.
-        if let monitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged, handler: { event in
-            follow(event)
-            return event
-        }) {
-            keyboardMonitors.append(monitor)
+    /// Command or Shift held is a Command-click or a Shift-click. A
+    /// listen-only event tap, since an `NSEvent` monitor is not told of
+    /// every release. Returns false when macOS refuses the tap.
+    @discardableResult
+    func followKeyboard() -> Bool {
+        guard keyboardTap == nil else { return true }
+        let mask = CGEventMask(1) << CGEventMask(CGEventType.flagsChanged.rawValue)
+        guard let tap = CGEvent.tapCreate(
+            tap: .cgSessionEventTap, place: .tailAppendEventTap, options: .listenOnly,
+            eventsOfInterest: mask,
+            callback: { _, type, event, context in
+                if let context {
+                    Unmanaged<SystemPointerOutput>.fromOpaque(context).takeUnretainedValue()
+                        .keyboardTapEvent(type, event)
+                }
+                return Unmanaged.passUnretained(event)
+            },
+            userInfo: Unmanaged.passUnretained(self).toOpaque()) else { return false }
+        keyboardTap = tap
+        // The common modes, like the tablet: a release while a menu is open counts too.
+        CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, tap, 0), .commonModes)
+        return true
+    }
+
+    private func keyboardTapEvent(_ type: CGEventType, _ event: CGEvent) {
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            // A release may have been missed meanwhile: better no key than a stuck one.
+            keyboardModifiers = []
+            if let keyboardTap { CGEvent.tapEnable(tap: keyboardTap, enable: true) }
+        } else if type == .flagsChanged, let modifiers = Self.keyboardModifiers(of: event) {
+            keyboardModifiers = modifiers
         }
     }
 
@@ -69,6 +83,8 @@ final class SystemPointerOutput: PointerOutput {
         event.setIntegerValueField(.mouseEventClickState, value: clickCount)
         event.setIntegerValueField(.mouseEventDeltaX, value: Int64(delta.x))
         event.setIntegerValueField(.mouseEventDeltaY, value: Int64(delta.y))
+        // Refused at start when the permission came later: ask again at a click.
+        if keyboardTap == nil, type == .leftMouseDown { followKeyboard() }
         event.flags = Self.flags(event.flags, withModifiers: keyboardModifiers.union(heldModifiers))
         event.post(tap: .cghidEventTap)
     }

@@ -105,7 +105,7 @@ With *Lock to one direction* on, the default, each scroll keeps to one axis. The
 
 ## Modifier keys
 
-A click with Command or Shift held on the keyboard is a Command-click or a Shift-click. The driver follows those keys from the keyboard's own events and sets them on every event it posts. It does not ask macOS which keys are held: an event the driver posts writes its modifier flags into that answer, so a click that carried Command just as the key was released would keep Command held for every click after it.
+A click with Command or Shift held on the keyboard is a Command-click or a Shift-click. The driver follows those keys from the keyboard's own events, with a listen-only event tap, and sets them on every event it posts. It does not ask macOS which keys are held: an event the driver posts writes its modifier flags into that answer, so a click that carried Command just as the key was released would keep Command held for every click after it.
 
 ## Permissions
 
