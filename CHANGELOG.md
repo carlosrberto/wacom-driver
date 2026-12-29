@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.3] - 2026-12-29
+
+### Bug Fixes
+
+- **pointer:** stop command sticking to clicks after some key releases
+
 ## [0.1.2] - 2026-12-24
 
 ### Bug Fixes

@@ -79,6 +79,7 @@
 		AC29868862685992153BEE4A /* build.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = build.sh; sourceTree = "<group>"; };
 		AFBD22D88E28274A12DF8B2B /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		B06532943EF6AFCC51134B28 /* 0002-swift-calling-iokit-and-coregraphics-directly.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0002-swift-calling-iokit-and-coregraphics-directly.md"; sourceTree = "<group>"; };
+		B7A9E71315E89DC9EB26677D /* 0022-modifier-keys-are-followed-with-an-event-tap.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0022-modifier-keys-are-followed-with-an-event-tap.md"; sourceTree = "<group>"; };
 		BAAC064433E01550A72794E9 /* PointerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointerTests.swift; sourceTree = "<group>"; };
 		C02B25E4949DC957E111DBFA /* 0017-a-double-click-holds-the-cursor-from-the-first-tap-to-the-end-of-the-second.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0017-a-double-click-holds-the-cursor-from-the-first-tap-to-the-end-of-the-second.md"; sourceTree = "<group>"; };
 		C5EED7A3DB74F3ABBBF9D1FE /* check-docs.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "check-docs.sh"; sourceTree = "<group>"; };
@@ -208,6 +209,7 @@
 				044BB840C50CC5D7F111D3F4 /* 0019-one-display-left-handed-use-smoothing-and-scroll-direction-are-options.md */,
 				73FF81DB44690D44EFFBB34C /* 0020-the-app-writes-its-own-launch-agent.md */,
 				A59B9B505776DA0628E377F2 /* 0021-modifier-keys-on-posted-events-are-followed-from-the-keyboard.md */,
+				B7A9E71315E89DC9EB26677D /* 0022-modifier-keys-are-followed-with-an-event-tap.md */,
 				3F70AD5773146FD55493C62B /* README.md */,
 			);
 			path = decisions;
@@ -404,7 +406,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = WacomDriver/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -412,7 +414,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
-				MARKETING_VERSION = 0.1.2;
+				MARKETING_VERSION = 0.1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.carlosroberto.wacom-driver";
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.9;
@@ -425,7 +427,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = WacomDriver/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -433,7 +435,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
-				MARKETING_VERSION = 0.1.2;
+				MARKETING_VERSION = 0.1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.carlosroberto.wacom-driver";
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.9;
